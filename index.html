@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>IronPulse — Personal Gym & Fitness Tracker</title>
+  <title>IronPulse — Live Gym & Fitness Tracker</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0f172a">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js for Analytics -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <script>
@@ -24,80 +20,47 @@
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            slatebg: '#0f172a',
-            slatecard: '#1e293b',
-            slateborder: '#334155',
-            accent: '#10b981',
-            accentcyan: '#06b6d4',
-          }
+          colors: { slatebg: '#0f172a', slatecard: '#1e293b', slateborder: '#334155', accent: '#10b981', accentcyan: '#06b6d4' }
         }
       }
     }
   </script>
   <style>
-    body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      font-family: 'Inter', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-    }
+    .glass-card { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.7); }
     .nav-active { color: #10b981; }
-    .nav-active-desktop {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.04) 100%);
-      color: #10b981;
-      border-right: 3px solid #10b981;
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .nav-active-desktop { background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.04) 100%); color: #10b981; border-right: 3px solid #10b981; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     .animate-slide-up { animation: slideUp 0.28s ease-out forwards; }
     #pwaInstallBtn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #ffffff;
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      font-size: 13px; font-weight: 600; color: #fff;
       background: linear-gradient(135deg, #f97316, #ea580c);
-      border: 1px solid rgba(251, 146, 60, 0.45);
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
-      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      border: 1px solid rgba(251, 146, 60, 0.45); border-radius: 12px; cursor: pointer;
     }
-    #pwaInstallBtn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
-    }
-    #pwaInstallBtn:active { transform: scale(0.97); }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- ================= AUTH VIEW (UNIFIED LOGIN & SIGNUP) ================= -->
+  <div id="global-loader" class="hidden fixed inset-0 z-[60] bg-slate-950/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+    <i class="fa-solid fa-circle-notch fa-spin text-3xl text-emerald-400"></i>
+    <p class="text-xs font-semibold text-slate-200" id="loader-text">Syncing with Google Sheet...</p>
+  </div>
+
+  <!-- ================= AUTH VIEW ================= -->
   <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-800 via-slate-900 to-slate-950">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 shadow-2xl animate-slide-up">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 mb-3">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg mb-3">
           <i class="fa-solid fa-dumbbell text-white text-2xl"></i>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent auth-app-title">IronPulse Fitness</h1>
-        <p class="text-slate-400 text-sm mt-1">Unified Login for Members & Admin</p>
+        <p class="text-slate-400 text-sm mt-1">Sign in for Members & Admin</p>
       </div>
 
       <div class="grid grid-cols-2 p-1 bg-slate-900/80 rounded-2xl mb-6 border border-slate-700/60">
@@ -105,103 +68,47 @@
         <button id="tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 text-sm font-semibold rounded-xl transition-all text-slate-400 hover:text-white">Create Account</button>
       </div>
 
-      <!-- Login Form -->
       <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
-          <div class="relative">
-            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-            <input type="email" id="login-email" required placeholder="you@example.com" class="w-full pl-10 pr-4 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
-          </div>
+          <input type="email" id="login-email" required placeholder="you@example.com" class="w-full px-4 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
-          <div class="relative">
-            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-10 pr-4 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
-          </div>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 transition shadow-lg shadow-emerald-500/20">
-          Sign In
-        </button>
-
-        <div class="pt-4 border-t border-slate-700/60">
-          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold text-center mb-2.5">Quick Demo Access</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="quickLogin('user@gym.com', '1234')" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-300 flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-user"></i> Demo User
-            </button>
-            <button type="button" onclick="quickLogin('admin@gym.com', 'admin123')" class="py-2.5 px-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-cyan-300 flex items-center justify-center gap-1.5 transition">
-              <i class="fa-solid fa-shield-halved"></i> Admin Login
-            </button>
-          </div>
-        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 transition shadow-lg">Sign In</button>
       </form>
 
-      <!-- Sign Up Form -->
       <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-3.5 hidden">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
-            <input type="text" id="reg-name" required placeholder="Aarav Sharma" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Age (yrs)</label>
-            <input type="number" id="reg-age" min="14" max="90" required value="24" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
+          <div><label class="block text-xs text-slate-300 mb-1">Full Name</label><input type="text" id="reg-name" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white" /></div>
+          <div><label class="block text-xs text-slate-300 mb-1">Age (yrs)</label><input type="number" id="reg-age" min="14" max="90" required value="25" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white" /></div>
+        </div>
+        <div><label class="block text-xs text-slate-300 mb-1">Email</label><input type="email" id="reg-email" required class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white" /></div>
+        <div><label class="block text-xs text-slate-300 mb-1">Password</label><input type="password" id="reg-password" required minlength="4" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs text-slate-300 mb-1">Weight (kg)</label><input type="number" id="reg-weight" step="0.1" required value="70" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white" /></div>
+          <div><label class="block text-xs text-slate-300 mb-1">Height (cm)</label><input type="number" id="reg-height" required value="175" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white" /></div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
-          <input type="email" id="reg-email" required placeholder="aarav@gym.com" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-xs text-slate-300 mb-1">Fitness Goal</label>
+          <select id="reg-goal" class="w-full px-3 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white">
+            <option value="Muscle Gain">Muscle Gain</option>
+            <option value="Weight Loss">Weight Loss</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
-          <input type="password" id="reg-password" required minlength="4" placeholder="Create password" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Weight (kg)</label>
-            <input type="number" id="reg-weight" min="30" max="250" step="0.1" required value="72" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Height (cm)</label>
-            <input type="number" id="reg-height" min="120" max="230" required value="175" class="w-full px-3.5 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Fitness Goal</label>
-            <select id="reg-goal" class="w-full px-3 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="Muscle Gain">Muscle Gain</option>
-              <option value="Weight Loss">Weight Loss</option>
-              <option value="Maintenance">Maintenance</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Diet Preference</label>
-            <select id="reg-diet" class="w-full px-3 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Egg-free Veg">Egg-free Veg</option>
-              <option value="Non-Veg">Non-Veg</option>
-            </select>
-          </div>
-        </div>
-        <button type="submit" class="w-full py-3.5 mt-2 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 transition shadow-lg">
-          Create Free Account
-        </button>
+        <button type="submit" class="w-full py-3.5 mt-2 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 transition shadow-lg">Create Account</button>
       </form>
     </div>
   </div>
 
   <!-- ================= MAIN APP SHELL ================= -->
   <div id="app-view" class="hidden min-h-screen flex flex-col lg:flex-row">
-    
-    <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-slate-900/95 border-r border-slate-800 fixed inset-y-0 left-0 z-30">
       <div class="p-6 flex items-center gap-3 border-b border-slate-800/80">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-          <i class="fa-solid fa-dumbbell text-white text-lg"></i>
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center"><i class="fa-solid fa-dumbbell text-white text-lg"></i></div>
         <div>
           <h2 class="font-extrabold text-base tracking-tight app-title-text leading-tight">IronPulse</h2>
           <p class="text-[11px] text-slate-400 font-medium" id="sidebar-role-badge">Member Panel</p>
@@ -209,21 +116,11 @@
       </div>
 
       <nav class="flex-1 py-4 space-y-1">
-        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition">
-          <i class="fa-solid fa-house w-5"></i> Dashboard
-        </button>
-        <button onclick="navigate('workout')" data-nav="workout" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition">
-          <i class="fa-solid fa-person-running w-5"></i> Gym Routine
-        </button>
-        <button onclick="navigate('diet')" data-nav="diet" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition">
-          <i class="fa-solid fa-utensils w-5"></i> Diet & Analytics
-        </button>
-        <button onclick="navigate('calendar')" data-nav="calendar" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition">
-          <i class="fa-solid fa-calendar-check w-5"></i> Attendance
-        </button>
-        <button onclick="navigate('admin')" data-nav="admin" id="nav-admin-desktop" class="nav-btn-desktop hidden w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-cyan-400 hover:text-cyan-300 transition">
-          <i class="fa-solid fa-shield-halved w-5"></i> Admin Panel
-        </button>
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition"><i class="fa-solid fa-house w-5"></i> Dashboard</button>
+        <button onclick="navigate('workout')" data-nav="workout" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition"><i class="fa-solid fa-person-running w-5"></i> Gym Routine</button>
+        <button onclick="navigate('diet')" data-nav="diet" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition"><i class="fa-solid fa-utensils w-5"></i> Diet & Analytics</button>
+        <button onclick="navigate('calendar')" data-nav="calendar" class="nav-btn-desktop w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-400 hover:text-white transition"><i class="fa-solid fa-calendar-check w-5"></i> Attendance</button>
+        <button onclick="navigate('admin')" data-nav="admin" id="nav-admin-desktop" class="nav-btn-desktop hidden w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-cyan-400 hover:text-cyan-300 transition"><i class="fa-solid fa-shield-halved w-5"></i> Admin Panel</button>
       </nav>
 
       <div class="p-4 border-t border-slate-800">
@@ -231,42 +128,27 @@
           <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm" id="sidebar-avatar">U</div>
           <div class="overflow-hidden flex-1">
             <p class="text-sm font-semibold text-white truncate" id="sidebar-user-name">User</p>
-            <p class="text-[11px] text-slate-400 truncate" id="sidebar-user-email">user@gym.com</p>
+            <p class="text-[11px] text-slate-400 truncate" id="sidebar-user-email">email</p>
           </div>
         </div>
-        <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
-          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-        </button>
+        <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 transition"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
       </div>
     </aside>
 
-    <!-- Content Wrapper -->
     <div class="flex-1 lg:ml-64 flex flex-col min-h-screen pb-24 lg:pb-8">
       <header class="sticky top-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center">
-            <i class="fa-solid fa-dumbbell text-white text-sm"></i>
-          </div>
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center"><i class="fa-solid fa-dumbbell text-white text-sm"></i></div>
           <div>
             <h1 class="text-base sm:text-lg font-bold text-white leading-tight" id="page-title">Dashboard</h1>
-            <p class="text-[11px] text-slate-400" id="today-date-label">Loading date...</p>
+            <p class="text-[11px] text-slate-400" id="today-date-label">Loading...</p>
           </div>
         </div>
-        <div class="flex items-center gap-2.5">
-          <button id="pwaInstallBtn" type="button" aria-label="Install IronPulse App" style="display: none;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>Install App</span>
-          </button>
-          <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-user-pen text-emerald-400"></i> <span class="hidden sm:inline">Edit Profile</span>
-          </button>
-          <button onclick="handleLogout()" class="lg:hidden p-2 rounded-xl bg-slate-800 text-rose-400 border border-slate-700" title="Logout">
-            <i class="fa-solid fa-right-from-bracket text-sm"></i>
-          </button>
+        <div class="flex items-center gap-2">
+          <button onclick="refreshLiveData()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400" title="Refresh"><i class="fa-solid fa-rotate text-xs"></i></button>
+          <button id="pwaInstallBtn" type="button" style="display: none;"><i class="fa-solid fa-download text-xs"></i> <span>Install</span></button>
+          <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5"><i class="fa-solid fa-user-pen text-emerald-400"></i> <span class="hidden sm:inline">Profile</span></button>
+          <button onclick="handleLogout()" class="lg:hidden p-2 rounded-xl bg-slate-800 text-rose-400 border border-slate-700"><i class="fa-solid fa-right-from-bracket text-sm"></i></button>
         </div>
       </header>
 
@@ -279,52 +161,35 @@
 
       <main class="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
 
-        <!-- ========== 1. DASHBOARD PAGE ========== -->
+        <!-- 1. DASHBOARD -->
         <section id="page-dashboard" class="space-y-6 animate-slide-up">
-          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
-            <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold mb-2" id="dash-goal-badge">
-                <i class="fa-solid fa-bullseye"></i> Muscle Gain
-              </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-white">Welcome back, <span id="dash-user-name" class="text-emerald-400">User</span>!</h2>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1" id="dash-diet-tag">Diet Preference: Vegetarian • Stay consistent today.</p>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold mb-2" id="dash-goal-badge"><i class="fa-solid fa-bullseye"></i> Goal</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white">Welcome, <span id="dash-user-name" class="text-emerald-400">Member</span>!</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1" id="dash-diet-tag"></p>
             </div>
-            <button id="dash-attendance-btn" onclick="markTodayAttendance()" class="shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg">
-              <i class="fa-solid fa-circle-check"></i> Mark Today's Attendance
-            </button>
+            <button id="dash-attendance-btn" onclick="markTodayAttendance()" class="shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg"><i class="fa-solid fa-circle-check"></i> Mark Today's Attendance</button>
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="glass-card rounded-2xl p-4">
-              <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
-                <span>BMI Score</span>
-                <i class="fa-solid fa-weight-scale text-cyan-400"></i>
-              </div>
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-2"><span>BMI Score</span><i class="fa-solid fa-weight-scale text-cyan-400"></i></div>
               <p class="text-2xl font-extrabold text-white" id="stat-bmi">--</p>
               <p class="text-[11px] mt-1 font-medium" id="stat-bmi-status">--</p>
             </div>
             <div class="glass-card rounded-2xl p-4">
-              <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
-                <span>Daily Calories</span>
-                <i class="fa-solid fa-fire text-amber-400"></i>
-              </div>
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-2"><span>Daily Calories</span><i class="fa-solid fa-fire text-amber-400"></i></div>
               <p class="text-2xl font-extrabold text-white"><span id="stat-cal-eaten">0</span></p>
-              <p class="text-[11px] text-slate-400 mt-1">Target: <span id="stat-cal-target" class="text-slate-200 font-semibold">2400</span> kcal</p>
+              <p class="text-[11px] text-slate-400 mt-1">Target: <span id="stat-cal-target" class="text-slate-200 font-semibold">0</span> kcal</p>
             </div>
             <div class="glass-card rounded-2xl p-4">
-              <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
-                <span>Protein Intake</span>
-                <i class="fa-solid fa-bolt text-emerald-400"></i>
-              </div>
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-2"><span>Protein Intake</span><i class="fa-solid fa-bolt text-emerald-400"></i></div>
               <p class="text-2xl font-extrabold text-white"><span id="stat-pro-eaten">0</span>g</p>
-              <p class="text-[11px] text-slate-400 mt-1">Target: <span id="stat-pro-target" class="text-slate-200 font-semibold">130</span>g</p>
+              <p class="text-[11px] text-slate-400 mt-1">Target: <span id="stat-pro-target" class="text-slate-200 font-semibold">0</span>g</p>
             </div>
             <div class="glass-card rounded-2xl p-4">
-              <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
-                <span>Gym Streak</span>
-                <i class="fa-solid fa-fire-flame-curved text-rose-400"></i>
-              </div>
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-2"><span>Gym Streak</span><i class="fa-solid fa-fire-flame-curved text-rose-400"></i></div>
               <p class="text-2xl font-extrabold text-white"><span id="stat-streak">0</span> days</p>
               <p class="text-[11px] text-slate-400 mt-1">This month: <span id="stat-month-days" class="text-emerald-400 font-semibold">0</span></p>
             </div>
@@ -333,13 +198,11 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <div class="glass-card rounded-3xl p-5">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-white flex items-center gap-2">
-                  <i class="fa-solid fa-dumbbell text-emerald-400"></i> Today's Routine
-                </h3>
+                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-dumbbell text-emerald-400"></i> Today's Routine</h3>
                 <button onclick="navigate('workout')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">Open Full →</button>
               </div>
               <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
-                <span id="dash-workout-count">0 of 0 exercises done</span>
+                <span id="dash-workout-count">0 of 0 done</span>
                 <span class="font-bold text-emerald-400" id="dash-workout-pct">0%</span>
               </div>
               <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mb-4">
@@ -350,33 +213,24 @@
 
             <div class="glass-card rounded-3xl p-5">
               <div class="flex items-center justify-between mb-3">
-                <h3 class="font-bold text-white flex items-center gap-2">
-                  <i class="fa-solid fa-chart-column text-cyan-400"></i> Weekly Consistency
-                </h3>
+                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-chart-column text-cyan-400"></i> Weekly Consistency</h3>
                 <span class="text-[11px] text-slate-400">Last 7 Days</span>
               </div>
-              <div class="h-48">
-                <canvas id="weeklyChart"></canvas>
-              </div>
+              <div class="h-48"><canvas id="weeklyChart"></canvas></div>
             </div>
           </div>
         </section>
 
-        <!-- ========== 2. WORKOUT ROUTINE PAGE ========== -->
+        <!-- 2. WORKOUT ROUTINE (User can check/select completed exercises) -->
         <section id="page-workout" class="hidden space-y-5 animate-slide-up">
           <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-lg font-bold text-white">Daily Gym Routine</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Check off completed exercises to track your daily progress.</p>
+              <p class="text-xs text-slate-400 mt-0.5">जो Exercise पूरी हो जाए उसे टिक करें—यह आपके आज के रूटीन और Google Sheet में जुड़ जाएगी।</p>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <p class="text-xs text-slate-400">Completion</p>
-                <p class="text-xl font-extrabold text-emerald-400" id="workout-page-pct">0%</p>
-              </div>
-              <button onclick="resetTodayWorkouts()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300">
-                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
-              </button>
+            <div class="text-right shrink-0">
+              <p class="text-xs text-slate-400">Today's Progress</p>
+              <p class="text-xl font-extrabold text-emerald-400" id="workout-page-pct">0%</p>
             </div>
           </div>
           <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
@@ -385,45 +239,33 @@
           <div id="workout-list-container" class="space-y-3"></div>
         </section>
 
-        <!-- ========== 3. DIET PLAN & ANALYTICS PAGE ========== -->
+        <!-- 3. DIET PLAN & ANALYTICS (Preloaded templates + user quick add) -->
         <section id="page-diet" class="hidden space-y-6 animate-slide-up">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="glass-card rounded-3xl p-5">
-              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-chart-pie text-emerald-400"></i> Calorie Intake vs Target
-              </h3>
-              <div class="h-52 flex items-center justify-center">
-                <canvas id="calorieChart"></canvas>
-              </div>
+              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-chart-pie text-emerald-400"></i> Calorie Intake vs Target</h3>
+              <div class="h-52 flex items-center justify-center"><canvas id="calorieChart"></canvas></div>
             </div>
             <div class="glass-card rounded-3xl p-5">
-              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-chart-bar text-cyan-400"></i> Macro Summary (Protein)
-              </h3>
-              <div class="h-52">
-                <canvas id="proteinChart"></canvas>
-              </div>
+              <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2"><i class="fa-solid fa-chart-bar text-cyan-400"></i> Protein Summary</h3>
+              <div class="h-52"><canvas id="proteinChart"></canvas></div>
             </div>
           </div>
 
           <div class="glass-card rounded-3xl p-5">
-            <h3 class="font-bold text-white mb-4 flex items-center gap-2">
-              <i class="fa-solid fa-plus-circle text-emerald-400"></i> Log a Meal
-            </h3>
+            <h3 class="font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-plus-circle text-emerald-400"></i> Log Custom Meal</h3>
             <form onsubmit="addMealLog(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <select id="meal-category" class="sm:col-span-3 px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500">
+              <select id="meal-category" class="sm:col-span-3 px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
                 <option value="Breakfast">Breakfast</option>
                 <option value="Lunch">Lunch</option>
                 <option value="Pre/Post Workout">Pre/Post Workout</option>
                 <option value="Dinner">Dinner</option>
                 <option value="Snack">Snack</option>
               </select>
-              <input type="text" id="meal-name" required placeholder="e.g., 100g Paneer Bhurji + 2 Roti" class="sm:col-span-4 px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-              <input type="number" id="meal-cal" required min="1" placeholder="kcal" class="sm:col-span-2 px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-              <input type="number" id="meal-pro" required min="0" placeholder="Protein (g)" class="sm:col-span-2 px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500" />
-              <button type="submit" class="sm:col-span-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
-                Add
-              </button>
+              <input type="text" id="meal-name" required placeholder="e.g., 100g Paneer Bhurji + 2 Roti" class="sm:col-span-4 px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
+              <input type="number" id="meal-cal" required min="1" placeholder="kcal" class="sm:col-span-2 px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
+              <input type="number" id="meal-pro" required min="0" placeholder="Protein (g)" class="sm:col-span-2 px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
+              <button type="submit" class="sm:col-span-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">Add</button>
             </form>
           </div>
 
@@ -439,104 +281,77 @@
             <div class="glass-card rounded-3xl p-5">
               <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-white">Indian Veg Diet Templates</h3>
-                <span class="text-[11px] text-slate-400">Tap + to log quickly</span>
+                <span class="text-[11px] text-slate-400">Tap + to add today</span>
               </div>
               <div id="diet-templates-list" class="space-y-2.5"></div>
             </div>
           </div>
         </section>
 
-        <!-- ========== 4. CALENDAR & ATTENDANCE PAGE ========== -->
+        <!-- 4. CALENDAR & ATTENDANCE -->
         <section id="page-calendar" class="hidden space-y-6 animate-slide-up">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 glass-card rounded-3xl p-5">
               <div class="flex items-center justify-between mb-5">
                 <h2 class="text-lg font-bold text-white" id="cal-month-title">Month Year</h2>
                 <div class="flex items-center gap-2">
-                  <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-                  <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                  <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                  <button onclick="changeMonth(1)" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
                 </div>
               </div>
               <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-400 mb-2">
                 <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
               </div>
               <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
-              <div class="flex flex-wrap items-center gap-4 mt-5 pt-4 border-t border-slate-700/60 text-xs text-slate-400">
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Present</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500/70"></span> Absent / Rest</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-cyan-400"></span> Today</span>
-              </div>
             </div>
 
             <div class="glass-card rounded-3xl p-5 flex flex-col">
               <h3 class="font-bold text-white mb-1" id="selected-date-title">Select a Date</h3>
-              <p class="text-xs text-slate-400 mb-4">View or update attendance & gym notes</p>
+              <p class="text-xs text-slate-400 mb-4">Attendance & notes save directly to Google Sheet</p>
               <div class="grid grid-cols-2 gap-2.5 mb-4">
-                <button onclick="setSelectedDateStatus('present')" id="btn-mark-present" class="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
-                  <i class="fa-solid fa-check mr-1"></i> Present
-                </button>
-                <button onclick="setSelectedDateStatus('absent')" id="btn-mark-absent" class="py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
-                  <i class="fa-solid fa-xmark mr-1"></i> Rest / Absent
-                </button>
+                <button onclick="setSelectedDateStatus('present')" class="py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Present</button>
+                <button onclick="setSelectedDateStatus('absent')" class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold"><i class="fa-solid fa-xmark mr-1"></i> Rest / Absent</button>
               </div>
-              <label class="text-xs font-medium text-slate-300 mb-1.5">Workout Notes for this day</label>
-              <textarea id="selected-date-note" rows="5" placeholder="e.g., Hit PR on Bench Press 70kg x 5, 15 min incline walk..." class="w-full p-3 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500 resize-none mb-3"></textarea>
-              <button onclick="saveSelectedDateNote()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm transition mt-auto">
-                Save Note
-              </button>
+              <label class="text-xs font-medium text-slate-300 mb-1.5">Workout Notes</label>
+              <textarea id="selected-date-note" rows="5" placeholder="Write today's workout note..." class="w-full p-3 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white resize-none mb-3"></textarea>
+              <button onclick="saveSelectedDateNote()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm mt-auto">Save Note</button>
             </div>
           </div>
         </section>
 
-        <!-- ========== 5. ADMIN PANEL PAGE ========== -->
+        <!-- 5. ADMIN PANEL (Only Admin can edit Exercise & Diet Plans) -->
         <section id="page-admin" class="hidden space-y-6 animate-slide-up">
           <div class="glass-card rounded-3xl p-5 border-cyan-500/30">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 class="text-lg font-bold text-cyan-400 flex items-center gap-2">
-                  <i class="fa-solid fa-shield-halved"></i> Admin Control Center
-                </h2>
-                <p class="text-xs text-slate-400">Modify app settings, default workout routines, diet templates, and member accounts.</p>
-              </div>
-            </div>
+            <h2 class="text-lg font-bold text-cyan-400 flex items-center gap-2 mb-3"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">App Name</label>
-                <input type="text" id="admin-app-title" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Announcement Banner (leave empty to hide)</label>
-                <input type="text" id="admin-announcement" placeholder="e.g., Gym closed this Sunday for maintenance." class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
-              </div>
+              <div><label class="block text-xs text-slate-300 mb-1">App Name</label><input type="text" id="admin-app-title" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">Announcement Banner</label><input type="text" id="admin-announcement" placeholder="Leave empty to hide" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" /></div>
             </div>
-            <button onclick="saveAdminSettings()" class="mt-3 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition">
-              Save App Settings
-            </button>
+            <button onclick="saveAdminSettings()" class="mt-3 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Save App Settings</button>
           </div>
 
+          <!-- Admin Manage Exercise Plan -->
           <div class="glass-card rounded-3xl p-5">
-            <h3 class="font-bold text-white mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-dumbbell text-emerald-400"></i> Manage Default Workout Routine
-            </h3>
+            <h3 class="font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-dumbbell text-emerald-400"></i> Set Exercise Plan (Admin Only)</h3>
             <form onsubmit="adminAddWorkout(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
-              <input type="text" id="admin-wo-cat" required placeholder="Category (e.g., Push)" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
+              <input type="text" id="admin-wo-cat" required placeholder="Category (Push/Pull/Legs)" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
               <input type="text" id="admin-wo-name" required placeholder="Exercise Name" class="sm:col-span-4 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
-              <input type="text" id="admin-wo-sets" required placeholder="Sets x Reps (e.g., 3x12)" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
-              <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Add</button>
+              <input type="text" id="admin-wo-sets" required placeholder="Sets x Reps (e.g., 4 x 10)" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Add Exercise</button>
             </form>
             <div id="admin-workouts-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
 
+          <!-- Admin Manage Diet Plan -->
           <div class="glass-card rounded-3xl p-5">
-            <h3 class="font-bold text-white mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-amber-400"></i> Manage Default Diet Templates
-            </h3>
+            <h3 class="font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-utensils text-amber-400"></i> Set Diet Plan Templates (Admin Only)</h3>
             <form onsubmit="adminAddDietTemplate(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
               <select id="admin-diet-cat" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white">
                 <option value="Breakfast">Breakfast</option>
                 <option value="Lunch">Lunch</option>
                 <option value="Pre/Post Workout">Pre/Post Workout</option>
                 <option value="Dinner">Dinner</option>
+                <option value="Snack">Snack</option>
               </select>
               <input type="text" id="admin-diet-name" required placeholder="Meal Name" class="sm:col-span-4 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
               <input type="number" id="admin-diet-cal" required placeholder="kcal" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
@@ -547,19 +362,11 @@
           </div>
 
           <div class="glass-card rounded-3xl p-5">
-            <h3 class="font-bold text-white mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-users text-cyan-400"></i> Registered Members
-            </h3>
+            <h3 class="font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-users text-cyan-400"></i> Registered Members</h3>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead class="text-slate-400 border-b border-slate-700">
-                  <tr>
-                    <th class="py-2.5 px-2">Name / Email</th>
-                    <th class="py-2.5 px-2">Goal</th>
-                    <th class="py-2.5 px-2">Diet</th>
-                    <th class="py-2.5 px-2">Attendance</th>
-                    <th class="py-2.5 px-2 text-right">Action</th>
-                  </tr>
+                  <tr><th class="py-2.5 px-2">Name / Email</th><th class="py-2.5 px-2">Goal</th><th class="py-2.5 px-2">Role</th><th class="py-2.5 px-2 text-right">Action</th></tr>
                 </thead>
                 <tbody id="admin-users-tbody" class="divide-y divide-slate-800"></tbody>
               </table>
@@ -570,223 +377,85 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-2 py-2 flex items-center justify-around">
-      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
-        <i class="fa-solid fa-house text-lg"></i><span class="text-[10px] font-medium">Home</span>
-      </button>
-      <button onclick="navigate('workout')" data-nav="workout" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
-        <i class="fa-solid fa-person-running text-lg"></i><span class="text-[10px] font-medium">Workout</span>
-      </button>
-      <button onclick="navigate('diet')" data-nav="diet" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
-        <i class="fa-solid fa-utensils text-lg"></i><span class="text-[10px] font-medium">Diet</span>
-      </button>
-      <button onclick="navigate('calendar')" data-nav="calendar" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-slate-400">
-        <i class="fa-solid fa-calendar-check text-lg"></i><span class="text-[10px] font-medium">Attend</span>
-      </button>
-      <button onclick="navigate('admin')" data-nav="admin" id="nav-admin-mobile" class="nav-btn-mobile hidden flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-cyan-400">
-        <i class="fa-solid fa-shield-halved text-lg"></i><span class="text-[10px] font-medium">Admin</span>
-      </button>
+      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 text-slate-400"><i class="fa-solid fa-house text-lg"></i><span class="text-[10px]">Home</span></button>
+      <button onclick="navigate('workout')" data-nav="workout" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 text-slate-400"><i class="fa-solid fa-person-running text-lg"></i><span class="text-[10px]">Workout</span></button>
+      <button onclick="navigate('diet')" data-nav="diet" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 text-slate-400"><i class="fa-solid fa-utensils text-lg"></i><span class="text-[10px]">Diet</span></button>
+      <button onclick="navigate('calendar')" data-nav="calendar" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 text-slate-400"><i class="fa-solid fa-calendar-check text-lg"></i><span class="text-[10px]">Attend</span></button>
+      <button onclick="navigate('admin')" data-nav="admin" id="nav-admin-mobile" class="nav-btn-mobile hidden flex flex-col items-center gap-1 px-3 py-1 text-cyan-400"><i class="fa-solid fa-shield-halved text-lg"></i><span class="text-[10px]">Admin</span></button>
     </nav>
   </div>
 
-  <!-- ================= EDIT PROFILE MODAL ================= -->
+  <!-- EDIT PROFILE MODAL -->
   <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md glass-card rounded-3xl p-6 animate-slide-up">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-bold text-white">Edit Personal Profile</h3>
+        <h3 class="text-lg font-bold text-white">Edit Profile</h3>
         <button onclick="closeEditProfileModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="saveProfileChanges(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Full Name</label>
-          <input type="text" id="edit-name" required class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
-        </div>
+        <div><label class="block text-xs text-slate-300 mb-1">Full Name</label><input type="text" id="edit-name" required class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" /></div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Age</label>
-            <input type="number" id="edit-age" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Weight (kg)</label>
-            <input type="number" step="0.1" id="edit-weight" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Height (cm)</label>
-            <input type="number" id="edit-height" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" />
-          </div>
+          <div><label class="block text-xs text-slate-300 mb-1">Age</label><input type="number" id="edit-age" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" /></div>
+          <div><label class="block text-xs text-slate-300 mb-1">Weight (kg)</label><input type="number" step="0.1" id="edit-weight" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" /></div>
+          <div><label class="block text-xs text-slate-300 mb-1">Height (cm)</label><input type="number" id="edit-height" required class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white" /></div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Goal</label>
-            <select id="edit-goal" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
-              <option value="Muscle Gain">Muscle Gain</option>
-              <option value="Weight Loss">Weight Loss</option>
-              <option value="Maintenance">Maintenance</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-300 mb-1">Diet</label>
-            <select id="edit-diet" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Egg-free Veg">Egg-free Veg</option>
-              <option value="Non-Veg">Non-Veg</option>
-            </select>
-          </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Goal</label>
+          <select id="edit-goal" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+            <option value="Muscle Gain">Muscle Gain</option><option value="Weight Loss">Weight Loss</option><option value="Maintenance">Maintenance</option>
+          </select>
         </div>
         <div class="flex gap-2.5 pt-2">
           <button type="button" onclick="closeEditProfileModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm">Cancel</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save Profile</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save to Sheet</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <!-- ================= JS LOGIC ================= -->
   <script>
-    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzFPxppcKM-nz_ZSYsIY10GxWQU-c5Kmw8XAEGZpNTmrTPXaUXNAE_ttotQGVcvPcHMlQ/exec';
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzQcqxyrtRR0nQXi76gq8ATrHbilT-j3vTlDEudZ8lyGa5KsXPYAlciTuJULGDYkcU0DA/exec';
+    const SESSION_KEY = 'ironpulse_live_session_email';
 
-    async function loadFromSheet(email = '') {
-      const res = await fetch(`${SHEET_API_URL}?action=getData&email=${encodeURIComponent(email)}`);
-      return await res.json();
-    }
+    // पहले से मौजूद डिफ़ॉल्ट प्लान (जब तक Admin Google Sheet में नया सेट न कर दे)
+    const PRELOADED_ROUTINES = [
+      { day: 'Daily', category: 'Warm-up', name: 'Jumping Jacks & Dynamic Stretch', sets: '5–8 mins', reps: '' },
+      { day: 'Daily', category: 'Push', name: 'Barbell / Dumbbell Bench Press', sets: '4 x 10', reps: '' },
+      { day: 'Daily', category: 'Push', name: 'Overhead Shoulder Press', sets: '3 x 12', reps: '' },
+      { day: 'Daily', category: 'Pull', name: 'Lat Pulldown / Pull-ups', sets: '3 x 12', reps: '' },
+      { day: 'Daily', category: 'Legs', name: 'Barbell Squats / Leg Press', sets: '4 x 10', reps: '' },
+      { day: 'Daily', category: 'Core', name: 'Plank Hold', sets: '3 x 60 sec', reps: '' },
+      { day: 'Daily', category: 'Cardio', name: 'Incline Treadmill Walk', sets: '15 mins', reps: '' }
+    ];
 
-    async function saveToSheet(payload) {
-      try {
-        await fetch(SHEET_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.log('Sheet save skipped (offline):', err);
-      }
-    }
+    const PRELOADED_DIET_TEMPLATES = [
+      { category: 'Breakfast', name: 'Oats with Milk, Chia & Peanut Butter', cal: 420, pro: 18 },
+      { category: 'Breakfast', name: 'Moong Dal Chilla (2) + Curd', cal: 340, pro: 16 },
+      { category: 'Lunch', name: '100g Paneer Bhurji + 2 Wheat Roti + Dal', cal: 560, pro: 28 },
+      { category: 'Pre/Post Workout', name: '1 Scoop Whey Protein + 1 Banana', cal: 225, pro: 25 },
+      { category: 'Pre/Post Workout', name: 'Roasted Chana & Sprouts Salad', cal: 240, pro: 14 },
+      { category: 'Dinner', name: 'Soya Chunks Curry (50g) + Brown Rice', cal: 430, pro: 30 }
+    ];
 
-    async function syncUserFromSheet(email) {
-      try {
-        const res = await loadFromSheet(email);
-        if (res && res.settings && res.settings.length) {
-          res.settings.forEach(s => {
-            if (s.Key === 'AppTitle' && s.Value) db.settings.appTitle = s.Value;
-            if (s.Key === 'Announcement') db.settings.announcement = s.Value || '';
-          });
-          document.querySelectorAll('.app-title-text, .auth-app-title').forEach(el => el.textContent = db.settings.appTitle);
-          const ann = db.settings.announcement?.trim();
-          document.getElementById('announcement-banner').classList.toggle('hidden', !ann);
-          document.getElementById('announcement-text').textContent = ann || '';
-        }
-        if (res && res.attendance && currentUser) {
-          currentUser.attendance = currentUser.attendance || {};
-          res.attendance.forEach(row => {
-            if (!row.Date) return;
-            const dStr = String(row.Date).slice(0, 10);
-            currentUser.attendance[dStr] = { status: row.Status, note: row.Note || '' };
-          });
-        }
-        if (res && res.diet && currentUser) {
-          currentUser.dietLogs = currentUser.dietLogs || {};
-          res.diet.forEach(row => {
-            if (!row.Date) return;
-            const dStr = String(row.Date).slice(0, 10);
-            currentUser.dietLogs[dStr] = currentUser.dietLogs[dStr] || [];
-            const exists = currentUser.dietLogs[dStr].some(m => m.name === row.MealName && Number(m.cal) === Number(row.Calories));
-            if (!exists) {
-              currentUser.dietLogs[dStr].push({
-                id: 's' + Math.random().toString(36).slice(2, 8),
-                category: row.Type || 'Meal',
-                name: row.MealName,
-                cal: Number(row.Calories || 0),
-                pro: Number(row.Protein || 0)
-              });
-            }
-          });
-        }
-        saveDB();
-        renderDashboard();
-      } catch (err) {
-        console.log('Offline mode: Sheet sync skipped', err);
-      }
-    }
-
-    const DB_KEY = 'ironpulse_gym_db_v1';
-    const SESSION_KEY = 'ironpulse_session_email';
-
-    const DEFAULT_DB = {
-      settings: {
-        appTitle: 'IronPulse Fitness',
-        announcement: 'Welcome to IronPulse! Log your workout & mark your attendance daily to build your streak.'
-      },
-      users: [
-        {
-          name: 'Rahul Verma',
-          email: 'user@gym.com',
-          password: '1234',
-          role: 'user',
-          age: 25,
-          weight: 74,
-          height: 176,
-          goal: 'Muscle Gain',
-          dietPref: 'Vegetarian',
-          attendance: {},
-          workoutDone: {},
-          dietLogs: {}
-        },
-        {
-          name: 'Gym Admin',
-          email: 'admin@gym.com',
-          password: 'admin123',
-          role: 'admin',
-          age: 30,
-          weight: 78,
-          height: 178,
-          goal: 'Maintenance',
-          dietPref: 'Vegetarian',
-          attendance: {},
-          workoutDone: {},
-          dietLogs: {}
-        }
-      ],
-      defaultWorkouts: [
-        { id: 'w1', category: 'Warm-up', name: 'Jumping Jacks & Dynamic Stretch', sets: '5–8 mins' },
-        { id: 'w2', category: 'Push', name: 'Barbell / Dumbbell Bench Press', sets: '4 x 10' },
-        { id: 'w3', category: 'Push', name: 'Overhead Shoulder Press', sets: '3 x 12' },
-        { id: 'w4', category: 'Pull', name: 'Lat Pulldown / Pull-ups', sets: '3 x 12' },
-        { id: 'w5', category: 'Legs', name: 'Barbell Squats / Leg Press', sets: '4 x 10' },
-        { id: 'w6', category: 'Core', name: 'Plank Hold', sets: '3 x 60 sec' },
-        { id: 'w7', category: 'Cardio', name: 'Incline Treadmill Walk', sets: '15 mins' }
-      ],
-      defaultDietTemplates: [
-        { id: 'd1', category: 'Breakfast', name: 'Oats with Milk, Chia & Peanut Butter', cal: 420, pro: 18 },
-        { id: 'd2', category: 'Breakfast', name: 'Moong Dal Chilla (2) + Curd', cal: 340, pro: 16 },
-        { id: 'd3', category: 'Lunch', name: '100g Paneer Bhurji + 2 Wheat Roti + Dal', cal: 560, pro: 28 },
-        { id: 'd4', category: 'Pre/Post Workout', name: '1 Scoop Whey Protein + 1 Banana', cal: 225, pro: 25 },
-        { id: 'd5', category: 'Pre/Post Workout', name: 'Roasted Chana & Sprouts Salad', cal: 240, pro: 14 },
-        { id: 'd6', category: 'Dinner', name: 'Soya Chunks Curry (50g) + Brown Rice', cal: 430, pro: 30 }
-      ]
+    let state = {
+      settings: { appTitle: 'IronPulse Fitness', announcement: '' },
+      users: [],
+      routines: [...PRELOADED_ROUTINES],
+      dietTemplates: [...PRELOADED_DIET_TEMPLATES],
+      workoutLogs: {}, // { 'YYYY-MM-DD': ['Exercise Name', ...] }
+      attendance: {},
+      dietLogs: {}
     };
-
-    let db = loadDB();
     let currentUser = null;
     let currentMonthDate = new Date();
     let selectedDateStr = getTodayStr();
     let charts = { weekly: null, calorie: null, protein: null };
 
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(DB_KEY);
-        if (!raw) {
-          localStorage.setItem(DB_KEY, JSON.stringify(DEFAULT_DB));
-          return JSON.parse(JSON.stringify(DEFAULT_DB));
-        }
-        return JSON.parse(raw);
-      } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_DB));
-      }
-    }
-    function saveDB() {
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    function setLoading(show, text = 'Syncing with Google Sheet...') {
+      document.getElementById('loader-text').textContent = text;
+      document.getElementById('global-loader').classList.toggle('hidden', !show);
     }
     function getTodayStr() {
       const d = new Date();
@@ -795,121 +464,169 @@
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-500/95 text-white border-rose-400'
-        : type === 'info'
-        ? 'bg-cyan-500/95 text-slate-950 border-cyan-300'
-        : 'bg-emerald-500/95 text-slate-950 border-emerald-300';
+      const colors = type === 'error' ? 'bg-rose-500/95 text-white border-rose-400' : type === 'info' ? 'bg-cyan-500/95 text-slate-950 border-cyan-300' : 'bg-emerald-500/95 text-slate-950 border-emerald-300';
       toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center gap-2 animate-slide-up ${colors}`;
       toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
       container.appendChild(toast);
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 250); }, 2800);
     }
     function calcTargets(user) {
-      const hM = user.height / 100;
-      const bmi = +(user.weight / (hM * hM)).toFixed(1);
-      let bmiStatus = 'Normal Weight';
-      let bmiColor = 'text-emerald-400';
+      const w = Number(user.weight || 70), h = Number(user.height || 175), a = Number(user.age || 25);
+      const bmi = +(w / ((h / 100) ** 2)).toFixed(1);
+      let bmiStatus = 'Normal Weight', bmiColor = 'text-emerald-400';
       if (bmi < 18.5) { bmiStatus = 'Underweight'; bmiColor = 'text-amber-400'; }
       else if (bmi >= 25 && bmi < 30) { bmiStatus = 'Overweight'; bmiColor = 'text-amber-400'; }
       else if (bmi >= 30) { bmiStatus = 'Obese'; bmiColor = 'text-rose-400'; }
 
-      const base = Math.round((10 * user.weight) + (6.25 * user.height) - (5 * user.age) + 5) * 1.45;
-      let calTarget = Math.round(base);
-      let proTarget = Math.round(user.weight * 1.6);
-      if (user.goal === 'Muscle Gain') { calTarget = Math.round(base + 300); proTarget = Math.round(user.weight * 1.8); }
-      else if (user.goal === 'Weight Loss') { calTarget = Math.round(base - 400); proTarget = Math.round(user.weight * 1.7); }
+      const base = Math.round((10 * w) + (6.25 * h) - (5 * a) + 5) * 1.45;
+      let calTarget = Math.round(base), proTarget = Math.round(w * 1.6);
+      if (user.goal === 'Muscle Gain') { calTarget = Math.round(base + 300); proTarget = Math.round(w * 1.8); }
+      else if (user.goal === 'Weight Loss') { calTarget = Math.round(base - 400); proTarget = Math.round(w * 1.7); }
       return { bmi, bmiStatus, bmiColor, calTarget, proTarget };
     }
 
-    // ---------- Auth Functions ----------
+    async function fetchSheetData(email = '') {
+      const res = await fetch(`${SHEET_API_URL}?action=getData&email=${encodeURIComponent(email)}&t=${Date.now()}`);
+      if (!res.ok) throw new Error('Network error');
+      return await res.json();
+    }
+    async function postToSheet(payload) {
+      return await fetch(SHEET_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    }
+
+    function applySheetData(data, userEmail) {
+      state.settings = { appTitle: 'IronPulse Fitness', announcement: '' };
+      (data.settings || []).forEach(s => {
+        if (s.Key === 'AppTitle' && s.Value) state.settings.appTitle = s.Value;
+        if (s.Key === 'Announcement') state.settings.announcement = s.Value || '';
+      });
+
+      state.users = (data.users || []).map(u => ({
+        email: String(u.Email || '').trim(), password: String(u.Password || ''),
+        name: String(u.Name || 'Member'), role: String(u.Role || 'user').toLowerCase(),
+        age: Number(u.Age || 25), weight: Number(u.Weight || 70), height: Number(u.Height || 175), goal: String(u.Goal || 'Muscle Gain')
+      }));
+
+      // अगर Sheet में Routines हैं तो वही दिखें, वरना पहले से मौजूद Default Exercise Plan दिखेगा
+      const sheetRoutines = (data.routines || []).filter(r => r.Exercise).map(r => ({
+        day: r.Day || 'Daily', name: r.Exercise, sets: r.Sets || '', reps: r.Reps || '', category: r.Category || 'General'
+      }));
+      state.routines = sheetRoutines.length ? sheetRoutines : [...PRELOADED_ROUTINES];
+
+      // अगर Sheet में DietTemplates हैं तो वही दिखें, वरना पहले से मौजूद Default Diet Templates दिखेंगे
+      const sheetTemplates = (data.dietTemplates || []).filter(t => t.MealName).map(t => ({
+        category: t.Category || 'Meal', name: t.MealName, cal: Number(t.Calories || 0), pro: Number(t.Protein || 0)
+      }));
+      state.dietTemplates = sheetTemplates.length ? sheetTemplates : [...PRELOADED_DIET_TEMPLATES];
+
+      state.workoutLogs = {};
+      (data.workoutLogs || []).forEach(w => {
+        if (!w.Date || !w.Exercise) return;
+        const dStr = String(w.Date).slice(0, 10);
+        state.workoutLogs[dStr] = state.workoutLogs[dStr] || [];
+        if (!state.workoutLogs[dStr].includes(w.Exercise)) state.workoutLogs[dStr].push(w.Exercise);
+      });
+
+      state.attendance = {};
+      (data.attendance || []).forEach(a => {
+        if (!a.Date) return;
+        state.attendance[String(a.Date).slice(0, 10)] = { status: String(a.Status || 'present').toLowerCase(), note: a.Note || '' };
+      });
+
+      state.dietLogs = {};
+      (data.diet || []).forEach(m => {
+        if (!m.Date) return;
+        const dStr = String(m.Date).slice(0, 10);
+        state.dietLogs[dStr] = state.dietLogs[dStr] || [];
+        state.dietLogs[dStr].push({ category: m.Type || 'Meal', name: m.MealName || '', cal: Number(m.Calories || 0), pro: Number(m.Protein || 0) });
+      });
+
+      const found = state.users.find(u => u.email.toLowerCase() === userEmail.toLowerCase());
+      if (found) currentUser = found;
+    }
+
+    async function refreshLiveData() {
+      if (!currentUser) return;
+      setLoading(true, 'Refreshing from Google Sheet...');
+      try {
+        const data = await fetchSheetData(currentUser.email);
+        applySheetData(data, currentUser.email);
+        showToast('Synced from Google Sheet!');
+        const activeSec = document.querySelector('main > section:not(.hidden)');
+        if (activeSec) navigate(activeSec.id.replace('page-', ''));
+      } catch (err) {
+        showToast('Could not refresh data.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // ---------- Auth ----------
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('login-form').classList.toggle('hidden', !isLogin);
       document.getElementById('signup-form').classList.toggle('hidden', isLogin);
-      document.getElementById('tab-login').className = isLogin
-        ? 'py-2.5 text-sm font-semibold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow'
-        : 'py-2.5 text-sm font-semibold rounded-xl transition-all text-slate-400 hover:text-white';
-      document.getElementById('tab-signup').className = !isLogin
-        ? 'py-2.5 text-sm font-semibold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow'
-        : 'py-2.5 text-sm font-semibold rounded-xl transition-all text-slate-400 hover:text-white';
+      document.getElementById('tab-login').className = isLogin ? 'py-2.5 text-sm font-semibold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow' : 'py-2.5 text-sm font-semibold rounded-xl transition-all text-slate-400';
+      document.getElementById('tab-signup').className = !isLogin ? 'py-2.5 text-sm font-semibold rounded-xl transition-all bg-emerald-500 text-slate-950 shadow' : 'py-2.5 text-sm font-semibold rounded-xl transition-all text-slate-400';
     }
-    function quickLogin(email, pass) {
-      document.getElementById('login-email').value = email;
-      document.getElementById('login-password').value = pass;
-      attemptLogin(email, pass);
-    }
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
-      attemptLogin(
-        document.getElementById('login-email').value.trim().toLowerCase(),
-        document.getElementById('login-password').value
-      );
-    }
-    function attemptLogin(email, password) {
-      const found = db.users.find(u => u.email.toLowerCase() === email && u.password === password);
-      if (!found) {
-        showToast('Invalid email or password!', 'error');
-        return;
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+      setLoading(true, 'Verifying login...');
+      try {
+        const data = await fetchSheetData(email);
+        applySheetData(data, email);
+        const found = state.users.find(u => u.email.toLowerCase() === email && u.password === pass);
+        if (!found) { showToast('Invalid email or password!', 'error'); return; }
+        currentUser = found;
+        sessionStorage.setItem(SESSION_KEY, found.email);
+        showToast(`Welcome, ${found.name}!`);
+        enterApp();
+      } catch (err) {
+        showToast('Connection failed.', 'error');
+      } finally {
+        setLoading(false);
       }
-      currentUser = found;
-      localStorage.setItem(SESSION_KEY, found.email);
-      showToast(`Welcome back, ${found.name}!`);
-      enterApp();
     }
-    function handleSignup(e) {
+    async function handleSignup(e) {
       e.preventDefault();
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
-      if (db.users.some(u => u.email.toLowerCase() === email)) {
-        showToast('Account with this email already exists.', 'error');
-        return;
-      }
       const newUser = {
-        name: document.getElementById('reg-name').value.trim(),
-        email,
-        password: document.getElementById('reg-password').value,
-        role: 'user',
-        age: +document.getElementById('reg-age').value,
-        weight: +document.getElementById('reg-weight').value,
-        height: +document.getElementById('reg-height').value,
-        goal: document.getElementById('reg-goal').value,
-        dietPref: document.getElementById('reg-diet').value,
-        attendance: {},
-        workoutDone: {},
-        dietLogs: {}
+        action: 'addUser', email, password: document.getElementById('reg-password').value,
+        name: document.getElementById('reg-name').value.trim(), age: +document.getElementById('reg-age').value,
+        weight: +document.getElementById('reg-weight').value, height: +document.getElementById('reg-height').value,
+        goal: document.getElementById('reg-goal').value
       };
-      db.users.push(newUser);
-      saveDB();
-      saveToSheet({
-        action: 'addUser',
-        email: newUser.email,
-        password: newUser.password,
-        name: newUser.name,
-        age: newUser.age,
-        weight: newUser.weight,
-        height: newUser.height,
-        goal: newUser.goal
-      });
-      currentUser = newUser;
-      localStorage.setItem(SESSION_KEY, newUser.email);
-      showToast('Account created & synced!');
-      enterApp();
+      setLoading(true, 'Creating account...');
+      try {
+        await postToSheet(newUser);
+        setTimeout(async () => {
+          const data = await fetchSheetData(email);
+          applySheetData(data, email);
+          currentUser = state.users.find(u => u.email.toLowerCase() === email) || { ...newUser, role: 'user' };
+          sessionStorage.setItem(SESSION_KEY, currentUser.email);
+          setLoading(false);
+          showToast('Account created!');
+          enterApp();
+        }, 1200);
+      } catch (err) {
+        setLoading(false);
+        showToast('Signup failed.', 'error');
+      }
     }
     function handleLogout() {
       currentUser = null;
-      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
       document.getElementById('app-view').classList.add('hidden');
       document.getElementById('auth-view').classList.remove('hidden');
-      showToast('Signed out safely.', 'info');
     }
 
-    // ---------- App Initialization & Navigation ----------
     function enterApp() {
       document.getElementById('auth-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
-
-      document.querySelectorAll('.app-title-text, .auth-app-title').forEach(el => el.textContent = db.settings.appTitle);
-      const ann = db.settings.announcement?.trim();
+      document.querySelectorAll('.app-title-text, .auth-app-title').forEach(el => el.textContent = state.settings.appTitle);
+      const ann = state.settings.announcement?.trim();
       document.getElementById('announcement-banner').classList.toggle('hidden', !ann);
       document.getElementById('announcement-text').textContent = ann || '';
 
@@ -917,39 +634,20 @@
       document.getElementById('nav-admin-desktop').classList.toggle('hidden', !isAdmin);
       document.getElementById('nav-admin-mobile').classList.toggle('hidden', !isAdmin);
       document.getElementById('sidebar-role-badge').textContent = isAdmin ? 'Admin Access' : 'Member Panel';
-
       document.getElementById('sidebar-user-name').textContent = currentUser.name;
       document.getElementById('sidebar-user-email').textContent = currentUser.email;
       document.getElementById('sidebar-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
-
-      const now = new Date();
-      document.getElementById('today-date-label').textContent = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-
+      document.getElementById('today-date-label').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
       navigate('dashboard');
-      syncUserFromSheet(currentUser.email);
     }
 
     function navigate(page) {
       if (page === 'admin' && currentUser.role !== 'admin') return;
       document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById(`page-${page}`).classList.remove('hidden');
-
-      const titles = {
-        dashboard: 'Dashboard',
-        workout: 'Daily Gym Routine',
-        diet: 'Diet Plan & Analytics',
-        calendar: 'Calendar & Attendance',
-        admin: 'Admin Panel'
-      };
-      document.getElementById('page-title').textContent = titles[page];
-
-      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
-        btn.classList.toggle('nav-active-desktop', btn.dataset.nav === page);
-      });
-      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-        btn.classList.toggle('nav-active', btn.dataset.nav === page);
-      });
-
+      document.getElementById('page-title').textContent = { dashboard: 'Dashboard', workout: 'Gym Routine', diet: 'Diet Plan & Analytics', calendar: 'Attendance', admin: 'Admin Panel' }[page];
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => btn.classList.toggle('nav-active-desktop', btn.dataset.nav === page));
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.nav === page));
       if (page === 'dashboard') renderDashboard();
       if (page === 'workout') renderWorkouts();
       if (page === 'diet') renderDiet();
@@ -957,573 +655,354 @@
       if (page === 'admin') renderAdminPanel();
     }
 
-    // ---------- 1. Dashboard Rendering ----------
-    function getStreakAndMonthCount() {
-      const att = currentUser.attendance || {};
-      let streak = 0;
-      const d = new Date();
-      for (let i = 0; i < 365; i++) {
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (att[key]?.status === 'present') {
-          streak++;
-        } else if (i > 0) {
-          break;
-        }
-        d.setDate(d.getDate() - 1);
-      }
-      const prefix = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-      const monthCount = Object.keys(att).filter(k => k.startsWith(prefix) && att[k]?.status === 'present').length;
-      return { streak, monthCount };
-    }
-
-    function markTodayAttendance() {
-      const today = getTodayStr();
-      currentUser.attendance = currentUser.attendance || {};
-      currentUser.attendance[today] = {
-        status: 'present',
-        note: currentUser.attendance[today]?.note || 'Completed gym session!'
-      };
-      saveDB();
-      saveToSheet({
-        action: 'markAttendance',
-        date: today,
-        email: currentUser.email,
-        status: 'present',
-        note: currentUser.attendance[today].note
-      });
-      showToast('Attendance marked & synced to Sheet!');
-      renderDashboard();
-    }
-
+    // ---------- 1. Dashboard ----------
     function renderDashboard() {
       const today = getTodayStr();
       const { bmi, bmiStatus, bmiColor, calTarget, proTarget } = calcTargets(currentUser);
-      const { streak, monthCount } = getStreakAndMonthCount();
+      let streak = 0; const d = new Date();
+      for (let i = 0; i < 365; i++) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        if (state.attendance[key]?.status === 'present') streak++;
+        else if (i > 0) break;
+        d.setDate(d.getDate() - 1);
+      }
+      const prefix = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+      const monthCount = Object.keys(state.attendance).filter(k => k.startsWith(prefix) && state.attendance[k]?.status === 'present').length;
 
       document.getElementById('dash-user-name').textContent = currentUser.name.split(' ')[0];
       document.getElementById('dash-goal-badge').innerHTML = `<i class="fa-solid fa-bullseye"></i> ${currentUser.goal}`;
-      document.getElementById('dash-diet-tag').textContent = `Diet: ${currentUser.dietPref} • Height: ${currentUser.height}cm • Weight: ${currentUser.weight}kg`;
-
+      document.getElementById('dash-diet-tag').textContent = `Age: ${currentUser.age} • Height: ${currentUser.height}cm • Weight: ${currentUser.weight}kg`;
       document.getElementById('stat-bmi').textContent = bmi;
       const bmiEl = document.getElementById('stat-bmi-status');
-      bmiEl.textContent = bmiStatus;
-      bmiEl.className = `text-[11px] mt-1 font-semibold ${bmiColor}`;
+      bmiEl.textContent = bmiStatus; bmiEl.className = `text-[11px] mt-1 font-semibold ${bmiColor}`;
 
-      const logs = (currentUser.dietLogs && currentUser.dietLogs[today]) || [];
-      const eatenCal = logs.reduce((s, m) => s + Number(m.cal || 0), 0);
-      const eatenPro = logs.reduce((s, m) => s + Number(m.pro || 0), 0);
-
-      document.getElementById('stat-cal-eaten').textContent = eatenCal;
+      const logs = state.dietLogs[today] || [];
+      document.getElementById('stat-cal-eaten').textContent = logs.reduce((s, m) => s + Number(m.cal || 0), 0);
       document.getElementById('stat-cal-target').textContent = calTarget;
-      document.getElementById('stat-pro-eaten').textContent = eatenPro;
+      document.getElementById('stat-pro-eaten').textContent = logs.reduce((s, m) => s + Number(m.pro || 0), 0);
       document.getElementById('stat-pro-target').textContent = proTarget;
       document.getElementById('stat-streak').textContent = streak;
       document.getElementById('stat-month-days').textContent = monthCount;
 
-      const isPresent = currentUser.attendance?.[today]?.status === 'present';
+      const isPresent = state.attendance[today]?.status === 'present';
       const btn = document.getElementById('dash-attendance-btn');
-      if (isPresent) {
-        btn.className = 'shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-default';
-        btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Present Today';
-      } else {
-        btn.className = 'shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 transition shadow-lg shadow-emerald-500/20';
-        btn.innerHTML = '<i class="fa-solid fa-calendar-plus"></i> Mark Today\'s Attendance';
-      }
+      btn.className = isPresent ? 'shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg';
+      btn.innerHTML = isPresent ? '<i class="fa-solid fa-circle-check"></i> Present Today' : '<i class="fa-solid fa-calendar-plus"></i> Mark Today\'s Attendance';
 
-      const doneList = (currentUser.workoutDone && currentUser.workoutDone[today]) || [];
-      const total = db.defaultWorkouts.length;
-      const doneCount = db.defaultWorkouts.filter(w => doneList.includes(w.id)).length;
+      const doneList = state.workoutLogs[today] || [];
+      const total = state.routines.length;
+      const doneCount = state.routines.filter(w => doneList.includes(w.name)).length;
       const pct = total ? Math.round((doneCount / total) * 100) : 0;
-
       document.getElementById('dash-workout-count').textContent = `${doneCount} of ${total} exercises done`;
       document.getElementById('dash-workout-pct').textContent = `${pct}%`;
       document.getElementById('dash-workout-bar').style.width = `${pct}%`;
 
-      document.getElementById('dash-workout-preview').innerHTML = db.defaultWorkouts.slice(0, 4).map(w => {
-        const checked = doneList.includes(w.id);
+      document.getElementById('dash-workout-preview').innerHTML = state.routines.slice(0, 4).map(w => {
+        const checked = doneList.includes(w.name);
         return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
           <div class="flex items-center gap-2.5">
             <i class="fa-solid ${checked ? 'fa-circle-check text-emerald-400' : 'fa-circle text-slate-600'}"></i>
             <span class="text-xs font-medium ${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${w.name}</span>
           </div>
-          <span class="text-[11px] text-slate-400">${w.sets}</span>
+          <span class="text-[11px] text-slate-400">${w.sets}${w.reps ? ' x ' + w.reps : ''}</span>
         </div>`;
       }).join('');
 
-      renderWeeklyChart();
-    }
-
-    function renderWeeklyChart() {
       const ctx = document.getElementById('weeklyChart').getContext('2d');
-      const labels = [];
-      const data = [];
-      const d = new Date();
+      const labels = [], data = [], td = new Date();
       for (let i = 6; i >= 0; i--) {
-        const temp = new Date(d);
-        temp.setDate(d.getDate() - i);
+        const temp = new Date(td); temp.setDate(td.getDate() - i);
         const key = `${temp.getFullYear()}-${String(temp.getMonth() + 1).padStart(2, '0')}-${String(temp.getDate()).padStart(2, '0')}`;
         labels.push(temp.toLocaleDateString('en-IN', { weekday: 'short' }));
-        data.push(currentUser.attendance?.[key]?.status === 'present' ? 1 : 0);
+        data.push(state.attendance[key]?.status === 'present' ? 1 : 0);
       }
       if (charts.weekly) charts.weekly.destroy();
-      charts.weekly = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Gym Attendance',
-            data,
-            backgroundColor: data.map(v => v ? '#10b981' : '#334155'),
-            borderRadius: 8,
-            barThickness: 22
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { display: false, max: 1.2 },
-            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } }
-          }
-        }
-      });
+      charts.weekly = new Chart(ctx, { type: 'bar', data: { labels, datasets: [{ data, backgroundColor: data.map(v => v ? '#10b981' : '#334155'), borderRadius: 8, barThickness: 22 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false, max: 1.2 }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } } });
     }
 
-    // ---------- 2. Workouts Page ----------
+    async function markTodayAttendance() {
+      const today = getTodayStr();
+      const note = state.attendance[today]?.note || 'Completed gym session!';
+      state.attendance[today] = { status: 'present', note };
+      renderDashboard();
+      await postToSheet({ action: 'markAttendance', date: today, email: currentUser.email, status: 'present', note });
+      showToast('Attendance saved!');
+    }
+
+    // ---------- 2. Workouts (User selects completed exercises) ----------
     function renderWorkouts() {
       const today = getTodayStr();
-      const doneList = (currentUser.workoutDone && currentUser.workoutDone[today]) || [];
-      const total = db.defaultWorkouts.length;
-      const doneCount = db.defaultWorkouts.filter(w => doneList.includes(w.id)).length;
+      const doneList = state.workoutLogs[today] || [];
+      const total = state.routines.length;
+      const doneCount = state.routines.filter(w => doneList.includes(w.name)).length;
       const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
       document.getElementById('workout-page-pct').textContent = `${pct}%`;
       document.getElementById('workout-page-bar').style.width = `${pct}%`;
 
-      document.getElementById('workout-list-container').innerHTML = db.defaultWorkouts.map(w => {
-        const checked = doneList.includes(w.id);
+      document.getElementById('workout-list-container').innerHTML = state.routines.map(w => {
+        const checked = doneList.includes(w.name);
+        const safeName = w.name.replace(/'/g, "\\'");
         return `
           <label class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer hover:border-emerald-500/40 transition">
             <div class="flex items-center gap-3.5">
-              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWorkout('${w.id}')" class="w-5 h-5 rounded accent-emerald-500 cursor-pointer" />
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWorkout('${safeName}', this.checked)" class="w-5 h-5 rounded accent-emerald-500 cursor-pointer" />
               <div>
                 <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-400">${w.category}</span>
                 <p class="text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-white'}">${w.name}</p>
               </div>
             </div>
-            <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">${w.sets}</span>
-          </label>
-        `;
+            <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">${w.sets}${w.reps ? ' x ' + w.reps : ''}</span>
+          </label>`;
       }).join('');
     }
-    function toggleWorkout(id) {
+
+    async function toggleWorkout(exerciseName, isDone) {
       const today = getTodayStr();
-      currentUser.workoutDone = currentUser.workoutDone || {};
-      const list = currentUser.workoutDone[today] || [];
-      const idx = list.indexOf(id);
-      if (idx > -1) list.splice(idx, 1);
-      else list.push(id);
-      currentUser.workoutDone[today] = list;
-      saveDB();
+      state.workoutLogs[today] = state.workoutLogs[today] || [];
+      if (isDone) {
+        if (!state.workoutLogs[today].includes(exerciseName)) state.workoutLogs[today].push(exerciseName);
+      } else {
+        state.workoutLogs[today] = state.workoutLogs[today].filter(x => x !== exerciseName);
+      }
       renderWorkouts();
-    }
-    function resetTodayWorkouts() {
-      const today = getTodayStr();
-      if (currentUser.workoutDone) currentUser.workoutDone[today] = [];
-      saveDB();
-      renderWorkouts();
-      showToast('Today\'s workout checklist reset.', 'info');
+      await postToSheet({ action: 'toggleWorkout', date: today, email: currentUser.email, exercise: exerciseName, done: isDone });
+      showToast(isDone ? 'Added to today\'s routine!' : 'Removed from today\'s routine.', 'info');
     }
 
-    // ---------- 3. Diet Plan & Charts ----------
+    // ---------- 3. Diet (Templates + Quick Add) ----------
     function renderDiet() {
       const today = getTodayStr();
       const { calTarget, proTarget } = calcTargets(currentUser);
-      const logs = (currentUser.dietLogs && currentUser.dietLogs[today]) || [];
+      const logs = state.dietLogs[today] || [];
       const totalCal = logs.reduce((s, m) => s + Number(m.cal || 0), 0);
       const totalPro = logs.reduce((s, m) => s + Number(m.pro || 0), 0);
 
       document.getElementById('diet-total-badge').textContent = `${totalCal} kcal • ${totalPro}g P`;
-
       const mealsEl = document.getElementById('logged-meals-list');
-      if (!logs.length) {
-        mealsEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No meals logged yet today. Add one above or tap a template!</p>`;
-      } else {
-        mealsEl.innerHTML = logs.map(m => `
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-            <div>
-              <span class="text-[10px] font-bold uppercase text-emerald-400">${m.category}</span>
-              <p class="text-sm font-medium text-white">${m.name}</p>
-              <p class="text-[11px] text-slate-400">${m.cal} kcal • ${m.pro}g protein</p>
-            </div>
-            <button onclick="deleteMealLog('${m.id}')" class="p-2 text-slate-500 hover:text-rose-400 transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+      mealsEl.innerHTML = logs.length ? logs.map((m, idx) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-emerald-400">${m.category}</span>
+            <p class="text-sm font-medium text-white">${m.name}</p>
+            <p class="text-[11px] text-slate-400">${m.cal} kcal • ${m.pro}g protein</p>
           </div>
-        `).join('');
-      }
+          <button onclick="deleteMealLog(${idx})" class="p-2 text-slate-500 hover:text-rose-400"><i class="fa-solid fa-trash-can text-xs"></i></button>
+        </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-6">No meals logged yet today. Tap + on any template!</p>';
 
-      document.getElementById('diet-templates-list').innerHTML = db.defaultDietTemplates.map(t => `
+      document.getElementById('diet-templates-list').innerHTML = state.dietTemplates.map((t, idx) => `
         <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 transition">
           <div>
             <span class="text-[10px] font-bold uppercase text-amber-400">${t.category}</span>
             <p class="text-sm font-medium text-white">${t.name}</p>
             <p class="text-[11px] text-slate-400">${t.cal} kcal • ${t.pro}g protein</p>
           </div>
-          <button onclick="quickLogTemplate('${t.id}')" class="w-8 h-8 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 font-bold flex items-center justify-center transition">
-            <i class="fa-solid fa-plus text-xs"></i>
-          </button>
-        </div>
-      `).join('');
+          <button onclick="quickLogTemplate(${idx})" class="w-8 h-8 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 font-bold flex items-center justify-center transition"><i class="fa-solid fa-plus text-xs"></i></button>
+        </div>`).join('');
 
-      const calCtx = document.getElementById('calorieChart').getContext('2d');
       if (charts.calorie) charts.calorie.destroy();
-      charts.calorie = new Chart(calCtx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Consumed', 'Remaining'],
-          datasets: [{
-            data: [totalCal, Math.max(0, calTarget - totalCal)],
-            backgroundColor: ['#10b981', '#1e293b'],
-            borderColor: ['#10b981', '#334155'],
-            borderWidth: 1
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false, cutout: '70%',
-          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } } }
-        }
-      });
+      charts.calorie = new Chart(document.getElementById('calorieChart').getContext('2d'), { type: 'doughnut', data: { labels: ['Consumed', 'Remaining'], datasets: [{ data: [totalCal, Math.max(0, calTarget - totalCal)], backgroundColor: ['#10b981', '#1e293b'], borderColor: ['#10b981', '#334155'], borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } } });
 
-      const proCtx = document.getElementById('proteinChart').getContext('2d');
       if (charts.protein) charts.protein.destroy();
-      charts.protein = new Chart(proCtx, {
-        type: 'bar',
-        data: {
-          labels: ['Consumed (g)', 'Target (g)'],
-          datasets: [{
-            data: [totalPro, proTarget],
-            backgroundColor: ['#06b6d4', '#334155'],
-            borderRadius: 10,
-            barThickness: 36
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-            x: { grid: { display: false }, ticks: { color: '#cbd5e1' } }
-          }
-        }
-      });
+      charts.protein = new Chart(document.getElementById('proteinChart').getContext('2d'), { type: 'bar', data: { labels: ['Consumed (g)', 'Target (g)'], datasets: [{ data: [totalPro, proTarget], backgroundColor: ['#06b6d4', '#334155'], borderRadius: 10, barThickness: 36 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#cbd5e1' } } } } });
     }
 
-    function addMealLog(e) {
-      e.preventDefault();
-      const today = getTodayStr();
-      const mealObj = {
-        id: 'm' + Date.now(),
-        category: document.getElementById('meal-category').value,
-        name: document.getElementById('meal-name').value.trim(),
-        cal: +document.getElementById('meal-cal').value,
-        pro: +document.getElementById('meal-pro').value
-      };
-      currentUser.dietLogs = currentUser.dietLogs || {};
-      currentUser.dietLogs[today] = currentUser.dietLogs[today] || [];
-      currentUser.dietLogs[today].push(mealObj);
-      saveDB();
-      saveToSheet({
-        action: 'addMeal',
-        date: today,
-        email: currentUser.email,
-        mealName: mealObj.name,
-        calories: mealObj.cal,
-        protein: mealObj.pro,
-        type: mealObj.category
-      });
-      document.getElementById('meal-name').value = '';
-      document.getElementById('meal-cal').value = '';
-      document.getElementById('meal-pro').value = '';
-      showToast('Meal logged & synced!');
-      renderDiet();
-    }
-    function quickLogTemplate(id) {
-      const t = db.defaultDietTemplates.find(x => x.id === id);
+    async function quickLogTemplate(idx) {
+      const t = state.dietTemplates[idx];
       if (!t) return;
       const today = getTodayStr();
-      currentUser.dietLogs = currentUser.dietLogs || {};
-      currentUser.dietLogs[today] = currentUser.dietLogs[today] || [];
-      currentUser.dietLogs[today].push({ id: 'm' + Date.now(), category: t.category, name: t.name, cal: t.cal, pro: t.pro });
-      saveDB();
-      saveToSheet({
-        action: 'addMeal',
-        date: today,
-        email: currentUser.email,
-        mealName: t.name,
-        calories: t.cal,
-        protein: t.pro,
-        type: t.category
-      });
-      showToast(`Added "${t.name}" & synced!`);
+      state.dietLogs[today] = state.dietLogs[today] || [];
+      state.dietLogs[today].push({ category: t.category, name: t.name, cal: t.cal, pro: t.pro });
       renderDiet();
+      await postToSheet({ action: 'addMeal', date: today, email: currentUser.email, mealName: t.name, calories: t.cal, protein: t.pro, type: t.category });
+      showToast(`Added "${t.name}"!`);
     }
-    function deleteMealLog(id) {
+    async function addMealLog(e) {
+      e.preventDefault();
       const today = getTodayStr();
-      currentUser.dietLogs[today] = (currentUser.dietLogs[today] || []).filter(m => m.id !== id);
-      saveDB();
+      const meal = { category: document.getElementById('meal-category').value, name: document.getElementById('meal-name').value.trim(), cal: +document.getElementById('meal-cal').value, pro: +document.getElementById('meal-pro').value };
+      state.dietLogs[today] = state.dietLogs[today] || [];
+      state.dietLogs[today].push(meal);
+      e.target.reset();
       renderDiet();
+      await postToSheet({ action: 'addMeal', date: today, email: currentUser.email, mealName: meal.name, calories: meal.cal, protein: meal.pro, type: meal.category });
+      showToast('Meal logged!');
+    }
+    async function deleteMealLog(idx) {
+      const today = getTodayStr();
+      const meal = (state.dietLogs[today] || [])[idx];
+      if (!meal) return;
+      state.dietLogs[today].splice(idx, 1);
+      renderDiet();
+      await postToSheet({ action: 'deleteMeal', date: today, email: currentUser.email, mealName: meal.name, calories: meal.cal });
+      showToast('Meal removed.', 'info');
     }
 
-    // ---------- 4. Calendar & Attendance ----------
-    function changeMonth(delta) {
-      currentMonthDate.setMonth(currentMonthDate.getMonth() + delta);
-      renderCalendar();
-    }
+    // ---------- 4. Calendar ----------
+    function changeMonth(delta) { currentMonthDate.setMonth(currentMonthDate.getMonth() + delta); renderCalendar(); }
     function renderCalendar() {
-      const year = currentMonthDate.getFullYear();
-      const month = currentMonthDate.getMonth();
-      const todayStr = getTodayStr();
-
+      const year = currentMonthDate.getFullYear(), month = currentMonthDate.getMonth(), todayStr = getTodayStr();
       document.getElementById('cal-month-title').textContent = currentMonthDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
+      const firstDay = new Date(year, month, 1).getDay(), daysInMonth = new Date(year, month + 1, 0).getDate();
       let html = '';
       for (let i = 0; i < firstDay; i++) html += `<div></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const status = currentUser.attendance?.[key]?.status;
-        const isToday = key === todayStr;
-        const isSelected = key === selectedDateStr;
-
+        const status = state.attendance[key]?.status;
         let bg = 'bg-slate-900/70 text-slate-300 border-slate-800';
         if (status === 'present') bg = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50';
         if (status === 'absent') bg = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-        if (isToday) bg += ' ring-2 ring-cyan-400';
-        if (isSelected) bg += ' scale-95 ring-2 ring-white';
-
-        html += `<button onclick="selectDate('${key}')" class="aspect-square rounded-2xl border text-xs sm:text-sm font-bold flex flex-col items-center justify-center transition hover:bg-slate-800 ${bg}">
-          ${d}
-        </button>`;
+        if (key === todayStr) bg += ' ring-2 ring-cyan-400';
+        if (key === selectedDateStr) bg += ' scale-95 ring-2 ring-white';
+        html += `<button onclick="selectDate('${key}')" class="aspect-square rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-center ${bg}">${d}</button>`;
       }
       document.getElementById('calendar-grid').innerHTML = html;
-      updateSelectedDatePanel();
-    }
-    function selectDate(key) {
-      selectedDateStr = key;
-      renderCalendar();
-    }
-    function updateSelectedDatePanel() {
       const [y, m, d] = selectedDateStr.split('-');
-      const dateObj = new Date(y, m - 1, d);
-      document.getElementById('selected-date-title').textContent = dateObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      const rec = currentUser.attendance?.[selectedDateStr] || {};
-      document.getElementById('selected-date-note').value = rec.note || '';
+      document.getElementById('selected-date-title').textContent = new Date(y, m - 1, d).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('selected-date-note').value = state.attendance[selectedDateStr]?.note || '';
     }
-    function setSelectedDateStatus(status) {
-      currentUser.attendance = currentUser.attendance || {};
-      currentUser.attendance[selectedDateStr] = {
-        status,
-        note: document.getElementById('selected-date-note').value.trim()
-      };
-      saveDB();
-      saveToSheet({
-        action: 'markAttendance',
-        date: selectedDateStr,
-        email: currentUser.email,
-        status,
-        note: currentUser.attendance[selectedDateStr].note
-      });
-      showToast(`Marked as ${status === 'present' ? 'Present' : 'Rest / Absent'} & synced!`);
+    function selectDate(key) { selectedDateStr = key; renderCalendar(); }
+    async function setSelectedDateStatus(status) {
+      const note = document.getElementById('selected-date-note').value.trim();
+      state.attendance[selectedDateStr] = { status, note };
       renderCalendar();
+      await postToSheet({ action: 'markAttendance', date: selectedDateStr, email: currentUser.email, status, note });
+      showToast(`Marked as ${status}!`);
     }
-    function saveSelectedDateNote() {
-      currentUser.attendance = currentUser.attendance || {};
-      const existing = currentUser.attendance[selectedDateStr] || { status: 'present' };
-      existing.note = document.getElementById('selected-date-note').value.trim();
-      currentUser.attendance[selectedDateStr] = existing;
-      saveDB();
-      saveToSheet({
-        action: 'markAttendance',
-        date: selectedDateStr,
-        email: currentUser.email,
-        status: existing.status,
-        note: existing.note
-      });
-      showToast('Workout note saved & synced!');
+    async function saveSelectedDateNote() {
+      const note = document.getElementById('selected-date-note').value.trim();
+      const status = state.attendance[selectedDateStr]?.status || 'present';
+      state.attendance[selectedDateStr] = { status, note };
       renderCalendar();
+      await postToSheet({ action: 'markAttendance', date: selectedDateStr, email: currentUser.email, status, note });
+      showToast('Note saved!');
     }
 
-    // ---------- 5. Edit Profile Modal ----------
+    // ---------- 5. Profile Modal ----------
     function openEditProfileModal() {
       document.getElementById('edit-name').value = currentUser.name;
       document.getElementById('edit-age').value = currentUser.age;
       document.getElementById('edit-weight').value = currentUser.weight;
       document.getElementById('edit-height').value = currentUser.height;
       document.getElementById('edit-goal').value = currentUser.goal;
-      document.getElementById('edit-diet').value = currentUser.dietPref;
       document.getElementById('profile-modal').classList.remove('hidden');
     }
-    function closeEditProfileModal() {
-      document.getElementById('profile-modal').classList.add('hidden');
-    }
-    function saveProfileChanges(e) {
+    function closeEditProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); }
+    async function saveProfileChanges(e) {
       e.preventDefault();
       currentUser.name = document.getElementById('edit-name').value.trim();
       currentUser.age = +document.getElementById('edit-age').value;
       currentUser.weight = +document.getElementById('edit-weight').value;
       currentUser.height = +document.getElementById('edit-height').value;
       currentUser.goal = document.getElementById('edit-goal').value;
-      currentUser.dietPref = document.getElementById('edit-diet').value;
-      saveDB();
       closeEditProfileModal();
       document.getElementById('sidebar-user-name').textContent = currentUser.name;
-      showToast('Profile updated!');
       renderDashboard();
+      await postToSheet({ action: 'updateUser', ...currentUser });
+      showToast('Profile saved!');
     }
 
-    // ---------- 6. Admin Panel ----------
+    // ---------- 6. Admin Panel (Exercise + Diet Templates) ----------
     function renderAdminPanel() {
-      document.getElementById('admin-app-title').value = db.settings.appTitle;
-      document.getElementById('admin-announcement').value = db.settings.announcement || '';
+      document.getElementById('admin-app-title').value = state.settings.appTitle;
+      document.getElementById('admin-announcement').value = state.settings.announcement || '';
 
-      document.getElementById('admin-workouts-list').innerHTML = db.defaultWorkouts.map(w => `
+      document.getElementById('admin-workouts-list').innerHTML = state.routines.map(w => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
           <div><span class="text-cyan-400 font-bold mr-2">[${w.category}]</span><span class="text-white font-medium">${w.name}</span> <span class="text-slate-400">(${w.sets})</span></div>
-          <button onclick="adminDeleteWorkout('${w.id}')" class="text-rose-400 hover:text-rose-300 px-2"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `).join('');
+          <button onclick="adminDeleteWorkout('${w.name.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 px-2"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
 
-      document.getElementById('admin-diet-list').innerHTML = db.defaultDietTemplates.map(t => `
+      document.getElementById('admin-diet-list').innerHTML = state.dietTemplates.map(t => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
           <div><span class="text-amber-400 font-bold mr-2">[${t.category}]</span><span class="text-white font-medium">${t.name}</span> <span class="text-slate-400">(${t.cal} kcal, ${t.pro}g P)</span></div>
-          <button onclick="adminDeleteDietTemplate('${t.id}')" class="text-rose-400 hover:text-rose-300 px-2"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      `).join('');
+          <button onclick="adminDeleteDietTemplate('${t.name.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 px-2"><i class="fa-solid fa-trash"></i></button>
+        </div>`).join('');
 
-      document.getElementById('admin-users-tbody').innerHTML = db.users.map(u => {
-        const count = Object.values(u.attendance || {}).filter(a => a.status === 'present').length;
-        return `
-          <tr>
-            <td class="py-2.5 px-2"><div class="font-semibold text-white">${u.name}</div><div class="text-[11px] text-slate-400">${u.email} ${u.role === 'admin' ? '<span class="text-cyan-400 font-bold">(Admin)</span>' : ''}</div></td>
-            <td class="py-2.5 px-2 text-slate-300">${u.goal}</td>
-            <td class="py-2.5 px-2 text-slate-300">${u.dietPref}</td>
-            <td class="py-2.5 px-2 text-emerald-400 font-bold">${count} days</td>
-            <td class="py-2.5 px-2 text-right">
-              ${u.role !== 'admin' ? `<button onclick="adminDeleteUser('${u.email}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 font-semibold">Delete</button>` : '<span class="text-slate-500">Protected</span>'}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      document.getElementById('admin-users-tbody').innerHTML = state.users.map(u => `
+        <tr>
+          <td class="py-2.5 px-2"><div class="font-semibold text-white">${u.name}</div><div class="text-[11px] text-slate-400">${u.email}</div></td>
+          <td class="py-2.5 px-2 text-slate-300">${u.goal}</td>
+          <td class="py-2.5 px-2 ${u.role === 'admin' ? 'text-cyan-400 font-bold' : 'text-slate-300'}">${u.role}</td>
+          <td class="py-2.5 px-2 text-right">${u.role !== 'admin' ? `<button onclick="adminDeleteUser('${u.email}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-semibold">Delete</button>` : '<span class="text-slate-500">Protected</span>'}</td>
+        </tr>`).join('');
     }
-    function saveAdminSettings() {
-      db.settings.appTitle = document.getElementById('admin-app-title').value.trim() || 'IronPulse Fitness';
-      db.settings.announcement = document.getElementById('admin-announcement').value.trim();
-      saveDB();
-      saveToSheet({ action: 'updateSetting', adminPassword: currentUser.password, key: 'AppTitle', value: db.settings.appTitle });
-      saveToSheet({ action: 'updateSetting', adminPassword: currentUser.password, key: 'Announcement', value: db.settings.announcement });
-      document.querySelectorAll('.app-title-text, .auth-app-title').forEach(el => el.textContent = db.settings.appTitle);
-      const ann = db.settings.announcement;
-      document.getElementById('announcement-banner').classList.toggle('hidden', !ann);
-      document.getElementById('announcement-text').textContent = ann;
-      showToast('App settings updated & synced globally!');
+    async function saveAdminSettings() {
+      state.settings.appTitle = document.getElementById('admin-app-title').value.trim() || 'IronPulse Fitness';
+      state.settings.announcement = document.getElementById('admin-announcement').value.trim();
+      document.querySelectorAll('.app-title-text, .auth-app-title').forEach(el => el.textContent = state.settings.appTitle);
+      document.getElementById('announcement-banner').classList.toggle('hidden', !state.settings.announcement);
+      document.getElementById('announcement-text').textContent = state.settings.announcement;
+      await postToSheet({ action: 'updateSetting', adminPassword: currentUser.password, key: 'AppTitle', value: state.settings.appTitle });
+      await postToSheet({ action: 'updateSetting', adminPassword: currentUser.password, key: 'Announcement', value: state.settings.announcement });
+      showToast('Settings saved!');
     }
-    function adminAddWorkout(e) {
+    async function adminAddWorkout(e) {
       e.preventDefault();
-      db.defaultWorkouts.push({
-        id: 'w' + Date.now(),
-        category: document.getElementById('admin-wo-cat').value.trim(),
-        name: document.getElementById('admin-wo-name').value.trim(),
-        sets: document.getElementById('admin-wo-sets').value.trim()
-      });
-      saveDB();
+      const wo = { action: 'addRoutine', adminPassword: currentUser.password, day: 'Daily', category: document.getElementById('admin-wo-cat').value.trim(), exercise: document.getElementById('admin-wo-name').value.trim(), sets: document.getElementById('admin-wo-sets').value.trim(), reps: '' };
+      state.routines.push({ day: 'Daily', category: wo.category, name: wo.exercise, sets: wo.sets, reps: '' });
       e.target.reset();
-      showToast('Workout exercise added!');
       renderAdminPanel();
+      await postToSheet(wo);
+      showToast('Exercise added!');
     }
-    function adminDeleteWorkout(id) {
-      db.defaultWorkouts = db.defaultWorkouts.filter(w => w.id !== id);
-      saveDB();
+    async function adminDeleteWorkout(name) {
+      state.routines = state.routines.filter(w => w.name !== name);
       renderAdminPanel();
+      await postToSheet({ action: 'deleteRoutine', adminPassword: currentUser.password, exercise: name });
+      showToast('Exercise removed.', 'info');
     }
-    function adminAddDietTemplate(e) {
+    async function adminAddDietTemplate(e) {
       e.preventDefault();
-      db.defaultDietTemplates.push({
-        id: 'd' + Date.now(),
-        category: document.getElementById('admin-diet-cat').value,
-        name: document.getElementById('admin-diet-name').value.trim(),
-        cal: +document.getElementById('admin-diet-cal').value,
-        pro: +document.getElementById('admin-diet-pro').value
-      });
-      saveDB();
+      const t = { action: 'addDietTemplate', adminPassword: currentUser.password, category: document.getElementById('admin-diet-cat').value, mealName: document.getElementById('admin-diet-name').value.trim(), calories: +document.getElementById('admin-diet-cal').value, protein: +document.getElementById('admin-diet-pro').value };
+      state.dietTemplates.push({ category: t.category, name: t.mealName, cal: t.calories, pro: t.protein });
       e.target.reset();
+      renderAdminPanel();
+      await postToSheet(t);
       showToast('Diet template added!');
-      renderAdminPanel();
     }
-    function adminDeleteDietTemplate(id) {
-      db.defaultDietTemplates = db.defaultDietTemplates.filter(t => t.id !== id);
-      saveDB();
+    async function adminDeleteDietTemplate(name) {
+      state.dietTemplates = state.dietTemplates.filter(t => t.name !== name);
       renderAdminPanel();
+      await postToSheet({ action: 'deleteDietTemplate', adminPassword: currentUser.password, mealName: name });
+      showToast('Diet template removed.', 'info');
     }
-    function adminDeleteUser(email) {
-      db.users = db.users.filter(u => u.email !== email);
-      saveDB();
-      showToast('User removed.', 'info');
+    async function adminDeleteUser(email) {
+      state.users = state.users.filter(u => u.email !== email);
       renderAdminPanel();
+      await postToSheet({ action: 'deleteUser', adminPassword: currentUser.password, targetEmail: email });
+      showToast('User deleted.', 'info');
     }
 
-    // ---------- Auto-login on page refresh ----------
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedEmail = localStorage.getItem(SESSION_KEY);
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedEmail = sessionStorage.getItem(SESSION_KEY);
       if (savedEmail) {
-        const user = db.users.find(u => u.email === savedEmail);
-        if (user) {
-          currentUser = user;
-          enterApp();
+        setLoading(true, 'Loading live data...');
+        try {
+          const data = await fetchSheetData(savedEmail);
+          applySheetData(data, savedEmail);
+          if (currentUser) enterApp();
+          else sessionStorage.removeItem(SESSION_KEY);
+        } catch (err) {
+          showToast('Offline: Please connect to internet.', 'error');
+        } finally {
+          setLoading(false);
         }
       }
     });
   </script>
 
-  <!-- Service Worker Registration -->
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .catch((err) => console.log('SW registration failed:', err));
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
-  </script>
-
-  <!-- PWA Install Button Logic -->
-  <script>
     let deferredPrompt;
     const pwaInstallBtn = document.getElementById('pwaInstallBtn');
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-    if (!isStandalone) {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        if (pwaInstallBtn) pwaInstallBtn.style.display = 'inline-flex';
-      });
-
-      if (pwaInstallBtn) {
-        pwaInstallBtn.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') {
-            pwaInstallBtn.style.display = 'none';
-          }
-          deferredPrompt = null;
-        });
-      }
+    if (!(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true)) {
+      window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (pwaInstallBtn) pwaInstallBtn.style.display = 'inline-flex'; });
+      if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') pwaInstallBtn.style.display = 'none'; deferredPrompt = null; });
     }
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      if (pwaInstallBtn) pwaInstallBtn.style.display = 'none';
-    });
+    window.addEventListener('appinstalled', () => { deferredPrompt = null; if (pwaInstallBtn) pwaInstallBtn.style.display = 'none'; });
   </script>
 </body>
 </html>
