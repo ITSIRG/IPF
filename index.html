@@ -674,6 +674,23 @@
 
   <!-- ================= JAVASCRIPT LOGIC ================= -->
   <script>
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwcNUm3oFS2wdmQloBEqVttlj_RUV5IEFEDusEBwMwRTHzasyCIc1BrTe38cqCd8bpW9Q/exec';
+
+// डेटा लोड करने के लिए
+async function loadFromSheet(email = '') {
+  const res = await fetch(`${SHEET_API_URL}?action=getData&email=${encodeURIComponent(email)}`);
+  return await res.json();
+}
+
+// डेटा सेव करने के लिए (जैसे Attendance या Diet)
+async function saveToSheet(payload) {
+  await fetch(SHEET_API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+}
     const DB_KEY = 'ironpulse_gym_db_v1';
     const SESSION_KEY = 'ironpulse_session_email';
 
