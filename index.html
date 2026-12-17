@@ -644,7 +644,7 @@
 
   <!-- ================= JAVASCRIPT LOGIC ================= -->
   <script>
-    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwcNUm3oFS2wdmQloBEqVttlj_RUV5IEFEDusEBwMwRTHzasyCIc1BrTe38cqCd8bpW9Q/exec';
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzFPxppcKM-nz_ZSYsIY10GxWQU-c5Kmw8XAEGZpNTmrTPXaUXNAE_ttotQGVcvPcHMlQ/exec';
 
     async function loadFromSheet(email = '') {
       const res = await fetch(`${SHEET_API_URL}?action=getData&email=${encodeURIComponent(email)}`);
