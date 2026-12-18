@@ -198,7 +198,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <div class="glass-card rounded-3xl p-5">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-dumbbell text-emerald-400"></i> Today's Routine</h3>
+                <h3 class="font-bold text-white flex items-center gap-2"><i class="fa-solid fa-dumbbell text-emerald-400"></i> <span id="dash-day-label">Today's</span> Routine</h3>
                 <button onclick="navigate('workout')" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">Open Full →</button>
               </div>
               <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
@@ -221,11 +221,44 @@
           </div>
         </section>
 
-        <!-- 2. WORKOUT ROUTINE (User can check/select completed exercises) -->
+        <!-- 2. WORKOUT ROUTINE (Day-wise + Built-in Timer) -->
         <section id="page-workout" class="hidden space-y-5 animate-slide-up">
+          <!-- Workout Timer Card -->
+          <div class="glass-card rounded-3xl p-5 border-emerald-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-stopwatch text-emerald-400"></i> Workout Timer
+              </h3>
+              <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-700 text-xs font-semibold">
+                <button type="button" id="mode-stopwatch" onclick="setTimerMode('stopwatch')" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950">Stopwatch</button>
+                <button type="button" id="mode-countdown" onclick="setTimerMode('countdown')" class="px-3 py-1 rounded-lg text-slate-400">Countdown</button>
+              </div>
+            </div>
+
+            <div id="timer-presets" class="hidden flex flex-wrap justify-center gap-2 mb-4">
+              <button type="button" onclick="setCountdownPreset(60)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 border border-slate-700">1 min (Plank)</button>
+              <button type="button" onclick="setCountdownPreset(300)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 border border-slate-700">5 min (Warm-up)</button>
+              <button type="button" onclick="setCountdownPreset(900)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 border border-slate-700">15 min (Cycling)</button>
+              <button type="button" onclick="setCountdownPreset(1800)" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 border border-slate-700">30 min</button>
+            </div>
+
+            <div class="text-center my-3">
+              <p id="timer-display" class="text-4xl sm:text-5xl font-extrabold font-mono tracking-wider text-white">00:00:00</p>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 mt-4">
+              <button type="button" id="timer-start-btn" onclick="toggleTimer()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-play"></i> Start
+              </button>
+              <button type="button" onclick="resetTimer()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm flex items-center gap-2 transition">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+            </div>
+          </div>
+
           <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 class="text-lg font-bold text-white">Daily Gym Routine</h2>
+              <h2 class="text-lg font-bold text-white" id="workout-day-heading">Today's Gym Routine</h2>
               <p class="text-xs text-slate-400 mt-0.5">जो Exercise पूरी हो जाए उसे टिक करें—यह आपके आज के रूटीन और Google Sheet में जुड़ जाएगी।</p>
             </div>
             <div class="text-right shrink-0">
@@ -239,7 +272,7 @@
           <div id="workout-list-container" class="space-y-3"></div>
         </section>
 
-        <!-- 3. DIET PLAN & ANALYTICS (Preloaded templates + user quick add) -->
+        <!-- 3. DIET PLAN & ANALYTICS (Day-wise Templates) -->
         <section id="page-diet" class="hidden space-y-6 animate-slide-up">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="glass-card rounded-3xl p-5">
@@ -280,7 +313,7 @@
 
             <div class="glass-card rounded-3xl p-5">
               <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-white">Indian Veg Diet Templates</h3>
+                <h3 class="font-bold text-white" id="diet-templates-heading">Indian Veg Diet Templates</h3>
                 <span class="text-[11px] text-slate-400">Tap + to add today</span>
               </div>
               <div id="diet-templates-list" class="space-y-2.5"></div>
@@ -319,7 +352,7 @@
           </div>
         </section>
 
-        <!-- 5. ADMIN PANEL (Only Admin can edit Exercise & Diet Plans) -->
+        <!-- 5. ADMIN PANEL -->
         <section id="page-admin" class="hidden space-y-6 animate-slide-up">
           <div class="glass-card rounded-3xl p-5 border-cyan-500/30">
             <h2 class="text-lg font-bold text-cyan-400 flex items-center gap-2 mb-3"><i class="fa-solid fa-shield-halved"></i> Admin Control Center</h2>
@@ -330,32 +363,36 @@
             <button onclick="saveAdminSettings()" class="mt-3 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">Save App Settings</button>
           </div>
 
-          <!-- Admin Manage Exercise Plan -->
           <div class="glass-card rounded-3xl p-5">
             <h3 class="font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-dumbbell text-emerald-400"></i> Set Exercise Plan (Admin Only)</h3>
             <form onsubmit="adminAddWorkout(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
-              <input type="text" id="admin-wo-cat" required placeholder="Category (Push/Pull/Legs)" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
+              <select id="admin-wo-day" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white">
+                <option value="Daily">Daily</option>
+                <option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday">Saturday</option><option value="Sunday">Sunday</option>
+              </select>
+              <input type="text" id="admin-wo-cat" required placeholder="Category (Push/Pull)" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
               <input type="text" id="admin-wo-name" required placeholder="Exercise Name" class="sm:col-span-4 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
-              <input type="text" id="admin-wo-sets" required placeholder="Sets x Reps (e.g., 4 x 10)" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
+              <input type="text" id="admin-wo-sets" required placeholder="Sets x Reps" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
               <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Add Exercise</button>
             </form>
             <div id="admin-workouts-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- Admin Manage Diet Plan -->
           <div class="glass-card rounded-3xl p-5">
             <h3 class="font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-utensils text-amber-400"></i> Set Diet Plan Templates (Admin Only)</h3>
             <form onsubmit="adminAddDietTemplate(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
-              <select id="admin-diet-cat" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white">
-                <option value="Breakfast">Breakfast</option>
-                <option value="Lunch">Lunch</option>
-                <option value="Pre/Post Workout">Pre/Post Workout</option>
-                <option value="Dinner">Dinner</option>
-                <option value="Snack">Snack</option>
+              <select id="admin-diet-day" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white">
+                <option value="Daily">Daily</option>
+                <option value="Monday">Monday</option><option value="Tuesday">Tuesday</option><option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option><option value="Friday">Friday</option><option value="Saturday">Saturday</option><option value="Sunday">Sunday</option>
               </select>
-              <input type="text" id="admin-diet-name" required placeholder="Meal Name" class="sm:col-span-4 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
+              <select id="admin-diet-cat" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white">
+                <option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Pre/Post Workout">Pre/Post Workout</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option>
+              </select>
+              <input type="text" id="admin-diet-name" required placeholder="Meal Name" class="sm:col-span-3 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
               <input type="number" id="admin-diet-cal" required placeholder="kcal" class="sm:col-span-2 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
-              <input type="number" id="admin-diet-pro" required placeholder="Pro (g)" class="sm:col-span-1 px-2 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
+              <input type="number" id="admin-diet-pro" required placeholder="Pro(g)" class="sm:col-span-1 px-2 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white" />
               <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs">Add Meal</button>
             </form>
             <div id="admin-diet-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
@@ -416,27 +453,29 @@
 
   <!-- ================= JS LOGIC ================= -->
   <script>
-    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzQcqxyrtRR0nQXi76gq8ATrHbilT-j3vTlDEudZ8lyGa5KsXPYAlciTuJULGDYkcU0DA/exec';
+    const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbwcNUm3oFS2wdmQloBEqVttlj_RUV5IEFEDusEBwMwRTHzasyCIc1BrTe38cqCd8bpW9Q/exec';
     const SESSION_KEY = 'ironpulse_live_session_email';
 
-    // पहले से मौजूद डिफ़ॉल्ट प्लान (जब तक Admin Google Sheet में नया सेट न कर दे)
     const PRELOADED_ROUTINES = [
       { day: 'Daily', category: 'Warm-up', name: 'Jumping Jacks & Dynamic Stretch', sets: '5–8 mins', reps: '' },
-      { day: 'Daily', category: 'Push', name: 'Barbell / Dumbbell Bench Press', sets: '4 x 10', reps: '' },
-      { day: 'Daily', category: 'Push', name: 'Overhead Shoulder Press', sets: '3 x 12', reps: '' },
-      { day: 'Daily', category: 'Pull', name: 'Lat Pulldown / Pull-ups', sets: '3 x 12', reps: '' },
-      { day: 'Daily', category: 'Legs', name: 'Barbell Squats / Leg Press', sets: '4 x 10', reps: '' },
+      { day: 'Monday', category: 'Push', name: 'Barbell / Dumbbell Bench Press', sets: '4 x 10', reps: '' },
+      { day: 'Monday', category: 'Push', name: 'Overhead Shoulder Press', sets: '3 x 12', reps: '' },
+      { day: 'Tuesday', category: 'Pull', name: 'Lat Pulldown / Pull-ups', sets: '3 x 12', reps: '' },
+      { day: 'Wednesday', category: 'Legs', name: 'Barbell Squats / Leg Press', sets: '4 x 10', reps: '' },
+      { day: 'Thursday', category: 'Push', name: 'Barbell / Dumbbell Bench Press', sets: '4 x 10', reps: '' },
+      { day: 'Friday', category: 'Pull', name: 'Lat Pulldown / Pull-ups', sets: '3 x 12', reps: '' },
+      { day: 'Saturday', category: 'Legs', name: 'Barbell Squats / Leg Press', sets: '4 x 10', reps: '' },
       { day: 'Daily', category: 'Core', name: 'Plank Hold', sets: '3 x 60 sec', reps: '' },
       { day: 'Daily', category: 'Cardio', name: 'Incline Treadmill Walk', sets: '15 mins', reps: '' }
     ];
 
     const PRELOADED_DIET_TEMPLATES = [
-      { category: 'Breakfast', name: 'Oats with Milk, Chia & Peanut Butter', cal: 420, pro: 18 },
-      { category: 'Breakfast', name: 'Moong Dal Chilla (2) + Curd', cal: 340, pro: 16 },
-      { category: 'Lunch', name: '100g Paneer Bhurji + 2 Wheat Roti + Dal', cal: 560, pro: 28 },
-      { category: 'Pre/Post Workout', name: '1 Scoop Whey Protein + 1 Banana', cal: 225, pro: 25 },
-      { category: 'Pre/Post Workout', name: 'Roasted Chana & Sprouts Salad', cal: 240, pro: 14 },
-      { category: 'Dinner', name: 'Soya Chunks Curry (50g) + Brown Rice', cal: 430, pro: 30 }
+      { day: 'Daily', category: 'Breakfast', name: 'Oats with Milk, Chia & Peanut Butter', cal: 420, pro: 18 },
+      { day: 'Daily', category: 'Breakfast', name: 'Moong Dal Chilla (2) + Curd', cal: 340, pro: 16 },
+      { day: 'Daily', category: 'Lunch', name: '100g Paneer Bhurji + 2 Wheat Roti + Dal', cal: 560, pro: 28 },
+      { day: 'Daily', category: 'Pre/Post Workout', name: '1 Scoop Whey Protein + 1 Banana', cal: 225, pro: 25 },
+      { day: 'Daily', category: 'Pre/Post Workout', name: 'Roasted Chana & Sprouts Salad', cal: 240, pro: 14 },
+      { day: 'Daily', category: 'Dinner', name: 'Soya Chunks Curry (50g) + Brown Rice', cal: 430, pro: 30 }
     ];
 
     let state = {
@@ -444,7 +483,7 @@
       users: [],
       routines: [...PRELOADED_ROUTINES],
       dietTemplates: [...PRELOADED_DIET_TEMPLATES],
-      workoutLogs: {}, // { 'YYYY-MM-DD': ['Exercise Name', ...] }
+      workoutLogs: {},
       attendance: {},
       dietLogs: {}
     };
@@ -453,6 +492,7 @@
     let selectedDateStr = getTodayStr();
     let charts = { weekly: null, calorie: null, protein: null };
 
+    // ---------- Helpers ----------
     function setLoading(show, text = 'Syncing with Google Sheet...') {
       document.getElementById('loader-text').textContent = text;
       document.getElementById('global-loader').classList.toggle('hidden', !show);
@@ -460,6 +500,24 @@
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getDayNameFromDate(dateStr = getTodayStr()) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'long' });
+    }
+    function getFilteredRoutines(dateStr = getTodayStr()) {
+      const dayName = getDayNameFromDate(dateStr).toLowerCase();
+      return state.routines.filter(w => {
+        const d = String(w.day || 'Daily').toLowerCase();
+        return d === 'daily' || d === dayName;
+      });
+    }
+    function getFilteredDietTemplates(dateStr = getTodayStr()) {
+      const dayName = getDayNameFromDate(dateStr).toLowerCase();
+      return state.dietTemplates.filter(t => {
+        const d = String(t.day || 'Daily').toLowerCase();
+        return d === 'daily' || d === dayName;
+      });
     }
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -477,7 +535,6 @@
       if (bmi < 18.5) { bmiStatus = 'Underweight'; bmiColor = 'text-amber-400'; }
       else if (bmi >= 25 && bmi < 30) { bmiStatus = 'Overweight'; bmiColor = 'text-amber-400'; }
       else if (bmi >= 30) { bmiStatus = 'Obese'; bmiColor = 'text-rose-400'; }
-
       const base = Math.round((10 * w) + (6.25 * h) - (5 * a) + 5) * 1.45;
       let calTarget = Math.round(base), proTarget = Math.round(w * 1.6);
       if (user.goal === 'Muscle Gain') { calTarget = Math.round(base + 300); proTarget = Math.round(w * 1.8); }
@@ -485,6 +542,66 @@
       return { bmi, bmiStatus, bmiColor, calTarget, proTarget };
     }
 
+    // ---------- Workout Timer ----------
+    let timerInterval = null, timerMode = 'stopwatch', timerSeconds = 0, isTimerRunning = false;
+    function formatTimer(totalSec) {
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${hrs}:${mins}:${secs}`;
+    }
+    function updateTimerDisplay() { document.getElementById('timer-display').textContent = formatTimer(timerSeconds); }
+    function setTimerMode(mode) {
+      resetTimer();
+      timerMode = mode;
+      const isSW = mode === 'stopwatch';
+      document.getElementById('mode-stopwatch').className = isSW ? 'px-3 py-1 rounded-lg bg-emerald-500 text-slate-950' : 'px-3 py-1 rounded-lg text-slate-400';
+      document.getElementById('mode-countdown').className = !isSW ? 'px-3 py-1 rounded-lg bg-emerald-500 text-slate-950' : 'px-3 py-1 rounded-lg text-slate-400';
+      document.getElementById('timer-presets').classList.toggle('hidden', isSW);
+      timerSeconds = isSW ? 0 : 900;
+      updateTimerDisplay();
+    }
+    function setCountdownPreset(seconds) { resetTimer(); timerSeconds = seconds; updateTimerDisplay(); }
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval); isTimerRunning = false;
+        btn.innerHTML = '<i class="fa-solid fa-play"></i> Resume'; return;
+      }
+      if (timerMode === 'countdown' && timerSeconds <= 0) { showToast('Pehle time select karein!', 'error'); return; }
+      isTimerRunning = true;
+      btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+      timerInterval = setInterval(() => {
+        if (timerMode === 'stopwatch') timerSeconds++;
+        else {
+          timerSeconds--;
+          if (timerSeconds <= 0) {
+            timerSeconds = 0; updateTimerDisplay();
+            clearInterval(timerInterval); isTimerRunning = false;
+            btn.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+            playTimerBeep(); showToast('Time up! Workout complete!'); return;
+          }
+        }
+        updateTimerDisplay();
+      }, 1000);
+    }
+    function resetTimer() {
+      clearInterval(timerInterval); isTimerRunning = false;
+      timerSeconds = timerMode === 'stopwatch' ? 0 : 900;
+      updateTimerDisplay();
+      const btn = document.getElementById('timer-start-btn');
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+    }
+    function playTimerBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(); osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime); osc.connect(ctx.destination);
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 600);
+      } catch (e) {}
+    }
+
+    // ---------- Google Sheet API ----------
     async function fetchSheetData(email = '') {
       const res = await fetch(`${SHEET_API_URL}?action=getData&email=${encodeURIComponent(email)}&t=${Date.now()}`);
       if (!res.ok) throw new Error('Network error');
@@ -493,7 +610,6 @@
     async function postToSheet(payload) {
       return await fetch(SHEET_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     }
-
     function applySheetData(data, userEmail) {
       state.settings = { appTitle: 'IronPulse Fitness', announcement: '' };
       (data.settings || []).forEach(s => {
@@ -507,15 +623,13 @@
         age: Number(u.Age || 25), weight: Number(u.Weight || 70), height: Number(u.Height || 175), goal: String(u.Goal || 'Muscle Gain')
       }));
 
-      // अगर Sheet में Routines हैं तो वही दिखें, वरना पहले से मौजूद Default Exercise Plan दिखेगा
       const sheetRoutines = (data.routines || []).filter(r => r.Exercise).map(r => ({
-        day: r.Day || 'Daily', name: r.Exercise, sets: r.Sets || '', reps: r.Reps || '', category: r.Category || 'General'
+        day: String(r.Day || 'Daily').trim(), name: r.Exercise, sets: r.Sets || '', reps: r.Reps || '', category: r.Category || 'General'
       }));
       state.routines = sheetRoutines.length ? sheetRoutines : [...PRELOADED_ROUTINES];
 
-      // अगर Sheet में DietTemplates हैं तो वही दिखें, वरना पहले से मौजूद Default Diet Templates दिखेंगे
       const sheetTemplates = (data.dietTemplates || []).filter(t => t.MealName).map(t => ({
-        category: t.Category || 'Meal', name: t.MealName, cal: Number(t.Calories || 0), pro: Number(t.Protein || 0)
+        day: String(t.Day || 'Daily').trim(), category: t.Category || 'Meal', name: t.MealName, cal: Number(t.Calories || 0), pro: Number(t.Protein || 0)
       }));
       state.dietTemplates = sheetTemplates.length ? sheetTemplates : [...PRELOADED_DIET_TEMPLATES];
 
@@ -658,6 +772,7 @@
     // ---------- 1. Dashboard ----------
     function renderDashboard() {
       const today = getTodayStr();
+      const dayName = getDayNameFromDate(today);
       const { bmi, bmiStatus, bmiColor, calTarget, proTarget } = calcTargets(currentUser);
       let streak = 0; const d = new Date();
       for (let i = 0; i < 365; i++) {
@@ -672,6 +787,7 @@
       document.getElementById('dash-user-name').textContent = currentUser.name.split(' ')[0];
       document.getElementById('dash-goal-badge').innerHTML = `<i class="fa-solid fa-bullseye"></i> ${currentUser.goal}`;
       document.getElementById('dash-diet-tag').textContent = `Age: ${currentUser.age} • Height: ${currentUser.height}cm • Weight: ${currentUser.weight}kg`;
+      document.getElementById('dash-day-label').textContent = `${dayName}'s`;
       document.getElementById('stat-bmi').textContent = bmi;
       const bmiEl = document.getElementById('stat-bmi-status');
       bmiEl.textContent = bmiStatus; bmiEl.className = `text-[11px] mt-1 font-semibold ${bmiColor}`;
@@ -689,15 +805,16 @@
       btn.className = isPresent ? 'shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'shrink-0 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center gap-2 bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg';
       btn.innerHTML = isPresent ? '<i class="fa-solid fa-circle-check"></i> Present Today' : '<i class="fa-solid fa-calendar-plus"></i> Mark Today\'s Attendance';
 
+      const todayRoutines = getFilteredRoutines(today);
       const doneList = state.workoutLogs[today] || [];
-      const total = state.routines.length;
-      const doneCount = state.routines.filter(w => doneList.includes(w.name)).length;
+      const total = todayRoutines.length;
+      const doneCount = todayRoutines.filter(w => doneList.includes(w.name)).length;
       const pct = total ? Math.round((doneCount / total) * 100) : 0;
       document.getElementById('dash-workout-count').textContent = `${doneCount} of ${total} exercises done`;
       document.getElementById('dash-workout-pct').textContent = `${pct}%`;
       document.getElementById('dash-workout-bar').style.width = `${pct}%`;
 
-      document.getElementById('dash-workout-preview').innerHTML = state.routines.slice(0, 4).map(w => {
+      document.getElementById('dash-workout-preview').innerHTML = todayRoutines.slice(0, 4).map(w => {
         const checked = doneList.includes(w.name);
         return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
           <div class="flex items-center gap-2.5">
@@ -706,7 +823,7 @@
           </div>
           <span class="text-[11px] text-slate-400">${w.sets}${w.reps ? ' x ' + w.reps : ''}</span>
         </div>`;
-      }).join('');
+      }).join('') || '<p class="text-xs text-slate-400">No exercises scheduled for today.</p>';
 
       const ctx = document.getElementById('weeklyChart').getContext('2d');
       const labels = [], data = [], td = new Date();
@@ -729,18 +846,22 @@
       showToast('Attendance saved!');
     }
 
-    // ---------- 2. Workouts (User selects completed exercises) ----------
+    // ---------- 2. Workouts ----------
     function renderWorkouts() {
       const today = getTodayStr();
+      const dayName = getDayNameFromDate(today);
+      document.getElementById('workout-day-heading').textContent = `${dayName} Gym Routine`;
+
+      const todayRoutines = getFilteredRoutines(today);
       const doneList = state.workoutLogs[today] || [];
-      const total = state.routines.length;
-      const doneCount = state.routines.filter(w => doneList.includes(w.name)).length;
+      const total = todayRoutines.length;
+      const doneCount = todayRoutines.filter(w => doneList.includes(w.name)).length;
       const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
       document.getElementById('workout-page-pct').textContent = `${pct}%`;
       document.getElementById('workout-page-bar').style.width = `${pct}%`;
 
-      document.getElementById('workout-list-container').innerHTML = state.routines.map(w => {
+      document.getElementById('workout-list-container').innerHTML = todayRoutines.map(w => {
         const checked = doneList.includes(w.name);
         const safeName = w.name.replace(/'/g, "\\'");
         return `
@@ -748,13 +869,13 @@
             <div class="flex items-center gap-3.5">
               <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleWorkout('${safeName}', this.checked)" class="w-5 h-5 rounded accent-emerald-500 cursor-pointer" />
               <div>
-                <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-400">${w.category}</span>
+                <span class="text-[10px] uppercase tracking-wider font-bold text-cyan-400">${w.category} • ${w.day || 'Daily'}</span>
                 <p class="text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-white'}">${w.name}</p>
               </div>
             </div>
             <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">${w.sets}${w.reps ? ' x ' + w.reps : ''}</span>
           </label>`;
-      }).join('');
+      }).join('') || '<div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Aaj ke din ke liye koi exercise scheduled nahi hai.</div>';
     }
 
     async function toggleWorkout(exerciseName, isDone) {
@@ -770,9 +891,12 @@
       showToast(isDone ? 'Added to today\'s routine!' : 'Removed from today\'s routine.', 'info');
     }
 
-    // ---------- 3. Diet (Templates + Quick Add) ----------
+    // ---------- 3. Diet ----------
     function renderDiet() {
       const today = getTodayStr();
+      const dayName = getDayNameFromDate(today);
+      document.getElementById('diet-templates-heading').textContent = `${dayName} Diet Menu`;
+
       const { calTarget, proTarget } = calcTargets(currentUser);
       const logs = state.dietLogs[today] || [];
       const totalCal = logs.reduce((s, m) => s + Number(m.cal || 0), 0);
@@ -790,15 +914,16 @@
           <button onclick="deleteMealLog(${idx})" class="p-2 text-slate-500 hover:text-rose-400"><i class="fa-solid fa-trash-can text-xs"></i></button>
         </div>`).join('') : '<p class="text-xs text-slate-400 text-center py-6">No meals logged yet today. Tap + on any template!</p>';
 
-      document.getElementById('diet-templates-list').innerHTML = state.dietTemplates.map((t, idx) => `
+      const todayTemplates = getFilteredDietTemplates(today);
+      document.getElementById('diet-templates-list').innerHTML = todayTemplates.map((t, idx) => `
         <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-cyan-500/40 transition">
           <div>
-            <span class="text-[10px] font-bold uppercase text-amber-400">${t.category}</span>
+            <span class="text-[10px] font-bold uppercase text-amber-400">${t.category} • ${t.day || 'Daily'}</span>
             <p class="text-sm font-medium text-white">${t.name}</p>
             <p class="text-[11px] text-slate-400">${t.cal} kcal • ${t.pro}g protein</p>
           </div>
           <button onclick="quickLogTemplate(${idx})" class="w-8 h-8 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 font-bold flex items-center justify-center transition"><i class="fa-solid fa-plus text-xs"></i></button>
-        </div>`).join('');
+        </div>`).join('') || '<p class="text-xs text-slate-400 text-center py-6">Aaj ke liye koi diet template nahi hai.</p>';
 
       if (charts.calorie) charts.calorie.destroy();
       charts.calorie = new Chart(document.getElementById('calorieChart').getContext('2d'), { type: 'doughnut', data: { labels: ['Consumed', 'Remaining'], datasets: [{ data: [totalCal, Math.max(0, calTarget - totalCal)], backgroundColor: ['#10b981', '#1e293b'], borderColor: ['#10b981', '#334155'], borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } } });
@@ -808,9 +933,9 @@
     }
 
     async function quickLogTemplate(idx) {
-      const t = state.dietTemplates[idx];
-      if (!t) return;
       const today = getTodayStr();
+      const t = getFilteredDietTemplates(today)[idx];
+      if (!t) return;
       state.dietLogs[today] = state.dietLogs[today] || [];
       state.dietLogs[today].push({ category: t.category, name: t.name, cal: t.cal, pro: t.pro });
       renderDiet();
@@ -902,20 +1027,20 @@
       showToast('Profile saved!');
     }
 
-    // ---------- 6. Admin Panel (Exercise + Diet Templates) ----------
+    // ---------- 6. Admin Panel ----------
     function renderAdminPanel() {
       document.getElementById('admin-app-title').value = state.settings.appTitle;
       document.getElementById('admin-announcement').value = state.settings.announcement || '';
 
       document.getElementById('admin-workouts-list').innerHTML = state.routines.map(w => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
-          <div><span class="text-cyan-400 font-bold mr-2">[${w.category}]</span><span class="text-white font-medium">${w.name}</span> <span class="text-slate-400">(${w.sets})</span></div>
+          <div><span class="text-cyan-400 font-bold mr-2">[${w.day || 'Daily'} • ${w.category}]</span><span class="text-white font-medium">${w.name}</span> <span class="text-slate-400">(${w.sets})</span></div>
           <button onclick="adminDeleteWorkout('${w.name.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 px-2"><i class="fa-solid fa-trash"></i></button>
         </div>`).join('');
 
       document.getElementById('admin-diet-list').innerHTML = state.dietTemplates.map(t => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
-          <div><span class="text-amber-400 font-bold mr-2">[${t.category}]</span><span class="text-white font-medium">${t.name}</span> <span class="text-slate-400">(${t.cal} kcal, ${t.pro}g P)</span></div>
+          <div><span class="text-amber-400 font-bold mr-2">[${t.day || 'Daily'} • ${t.category}]</span><span class="text-white font-medium">${t.name}</span> <span class="text-slate-400">(${t.cal} kcal, ${t.pro}g P)</span></div>
           <button onclick="adminDeleteDietTemplate('${t.name.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300 px-2"><i class="fa-solid fa-trash"></i></button>
         </div>`).join('');
 
@@ -939,8 +1064,14 @@
     }
     async function adminAddWorkout(e) {
       e.preventDefault();
-      const wo = { action: 'addRoutine', adminPassword: currentUser.password, day: 'Daily', category: document.getElementById('admin-wo-cat').value.trim(), exercise: document.getElementById('admin-wo-name').value.trim(), sets: document.getElementById('admin-wo-sets').value.trim(), reps: '' };
-      state.routines.push({ day: 'Daily', category: wo.category, name: wo.exercise, sets: wo.sets, reps: '' });
+      const wo = {
+        action: 'addRoutine', adminPassword: currentUser.password,
+        day: document.getElementById('admin-wo-day').value,
+        category: document.getElementById('admin-wo-cat').value.trim(),
+        exercise: document.getElementById('admin-wo-name').value.trim(),
+        sets: document.getElementById('admin-wo-sets').value.trim(), reps: ''
+      };
+      state.routines.push({ day: wo.day, category: wo.category, name: wo.exercise, sets: wo.sets, reps: '' });
       e.target.reset();
       renderAdminPanel();
       await postToSheet(wo);
@@ -954,8 +1085,15 @@
     }
     async function adminAddDietTemplate(e) {
       e.preventDefault();
-      const t = { action: 'addDietTemplate', adminPassword: currentUser.password, category: document.getElementById('admin-diet-cat').value, mealName: document.getElementById('admin-diet-name').value.trim(), calories: +document.getElementById('admin-diet-cal').value, protein: +document.getElementById('admin-diet-pro').value };
-      state.dietTemplates.push({ category: t.category, name: t.mealName, cal: t.calories, pro: t.protein });
+      const t = {
+        action: 'addDietTemplate', adminPassword: currentUser.password,
+        day: document.getElementById('admin-diet-day').value,
+        category: document.getElementById('admin-diet-cat').value,
+        mealName: document.getElementById('admin-diet-name').value.trim(),
+        calories: +document.getElementById('admin-diet-cal').value,
+        protein: +document.getElementById('admin-diet-pro').value
+      };
+      state.dietTemplates.push({ day: t.day, category: t.category, name: t.mealName, cal: t.calories, pro: t.protein });
       e.target.reset();
       renderAdminPanel();
       await postToSheet(t);
